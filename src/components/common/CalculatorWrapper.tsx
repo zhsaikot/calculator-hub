@@ -20,7 +20,7 @@ export const CalculatorWrapper: React.FC<CalculatorWrapperProps> = ({
   children,
 }) => {
   return (
-    <div key={title} className="w-full max-w-3xl mx-auto space-y-5 animate-fade-up">
+    <div key={title} className="w-full space-y-5 animate-fade-up">
       {/* Top action header */}
       <div className="flex items-center justify-between gap-4">
         <button

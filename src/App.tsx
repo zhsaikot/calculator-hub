@@ -186,7 +186,7 @@ export const App: React.FC = () => {
             isSidebarCollapsed ? 'lg:ml-16' : 'lg:ml-80'
           }`}
         >
-          <main className="flex-1 px-4 sm:px-6 lg:px-10 py-6 min-w-0">
+          <main className="flex-1 px-4 sm:px-6 lg:px-8 py-6 min-w-0">
             <div className="max-w-6xl mx-auto">
               {renderCalculator()}
             </div>
