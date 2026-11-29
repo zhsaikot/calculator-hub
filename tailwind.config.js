@@ -28,7 +28,9 @@ export default {
         sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
       },
       animation: {
-        'fade-up': 'fadeUp 0.25s ease-out forwards',
+        'fade-up': 'fadeUp 0.25s cubic-bezier(0.22, 1, 0.36, 1) forwards',
+        'pop-in': 'popIn 0.22s cubic-bezier(0.22, 1, 0.36, 1) forwards',
+        'toast-in': 'toastIn 0.28s cubic-bezier(0.22, 1, 0.36, 1) forwards',
         'float-3d': 'float3d 4.5s ease-in-out infinite',
         'sheen': 'sheenSweep 3.2s ease-in-out infinite',
       },
@@ -36,6 +38,14 @@ export default {
         fadeUp: {
           '0%': { opacity: '0', transform: 'translateY(8px)' },
           '100%': { opacity: '1', transform: 'translateY(0)' },
+        },
+        popIn: {
+          '0%': { opacity: '0', transform: 'scale(0.96)' },
+          '100%': { opacity: '1', transform: 'scale(1)' },
+        },
+        toastIn: {
+          '0%': { opacity: '0', transform: 'translateY(14px) scale(0.95)' },
+          '100%': { opacity: '1', transform: 'translateY(0) scale(1)' },
         },
         float3d: {
           '0%, 100%': { transform: 'translateY(0px) rotateY(-8deg) rotateX(4deg)' },
