@@ -29,12 +29,22 @@ export default {
       },
       animation: {
         'fade-up': 'fadeUp 0.25s ease-out forwards',
+        'float-3d': 'float3d 4.5s ease-in-out infinite',
+        'sheen': 'sheenSweep 3.2s ease-in-out infinite',
       },
       keyframes: {
         fadeUp: {
           '0%': { opacity: '0', transform: 'translateY(8px)' },
           '100%': { opacity: '1', transform: 'translateY(0)' },
-        }
+        },
+        float3d: {
+          '0%, 100%': { transform: 'translateY(0px) rotateY(-8deg) rotateX(4deg)' },
+          '50%': { transform: 'translateY(-4px) rotateY(8deg) rotateX(-2deg)' },
+        },
+        sheenSweep: {
+          '0%': { transform: 'translateX(-140%) skewX(-20deg)' },
+          '45%, 100%': { transform: 'translateX(240%) skewX(-20deg)' },
+        },
       }
     },
   },

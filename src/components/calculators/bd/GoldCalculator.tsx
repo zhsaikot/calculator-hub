@@ -13,7 +13,8 @@ import {
   fetchBdMarketRates,
   fetchLiveInternationalSpot,
 } from '../../../lib/calculators/bd/goldCalculator';
-import { RefreshCw, ExternalLink, RotateCcw, Globe, Sparkles, Edit3 } from 'lucide-react';
+import { AnimatedTaka, BullionVisual3D } from './BullionVisual3D';
+import { RefreshCw, ExternalLink, RotateCcw, Globe, Sparkles, Edit3, Check } from 'lucide-react';
 
 interface GoldCalculatorProps {
   onBack: () => void;
@@ -34,6 +35,7 @@ export const GoldCalculator: React.FC<GoldCalculatorProps> = ({ onBack, onShare 
   const [marketData, setMarketData] = useState<BdMetalMarketData>(DEFAULT_BD_METAL_MARKET);
   const [spotRates, setSpotRates] = useState<LiveSpotRates | null>(null);
   const [isRefreshing, setIsRefreshing] = useState<boolean>(false);
+  const [lastSyncedTime, setLastSyncedTime] = useState<string>('Just now');
   const [rateSourceMode, setRateSourceMode] = useState<'bajus' | 'spot' | 'custom'>('bajus');
 
   // Vori-Ana-Roti inputs
@@ -61,7 +63,6 @@ export const GoldCalculator: React.FC<GoldCalculatorProps> = ({ onBack, onShare 
 
       if (bdRes.status === 'fulfilled') {
         setMarketData(bdRes.value);
-        // Update active price only if user hasn't entered a custom override
         if (rateSourceMode === 'bajus') {
           setPricePerVori(bdRes.value[metalType][selectedPurity].perVori);
         }
@@ -70,6 +71,10 @@ export const GoldCalculator: React.FC<GoldCalculatorProps> = ({ onBack, onShare 
       if (spotRes.status === 'fulfilled') {
         setSpotRates(spotRes.value);
       }
+
+      setLastSyncedTime(
+        new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
+      );
     } finally {
       setIsRefreshing(false);
     }
@@ -151,34 +156,50 @@ export const GoldCalculator: React.FC<GoldCalculatorProps> = ({ onBack, onShare 
       onBack={onBack}
       onShare={onShare}
     >
-      <div className="space-y-6">
-        {/* Live Bangladesh Market Rate Board */}
-        <div className="p-5 sm:p-6 rounded-2xl bg-white dark:bg-zinc-900 border border-slate-200 dark:border-zinc-800 shadow-sm space-y-4">
+      <div className="space-y-5 sm:space-y-6">
+        {/* Live Bangladesh Market Rate Board (Mobile-First + 3D Animated) */}
+        <div
+          className={`relative overflow-hidden p-3.5 sm:p-6 rounded-2xl border shadow-sm space-y-4 transition-colors ${
+            isGold
+              ? 'bg-gradient-to-br from-amber-50/50 via-white to-white dark:from-amber-950/20 dark:via-zinc-900 dark:to-zinc-900 border-amber-200/80 dark:border-amber-900/40'
+              : 'bg-gradient-to-br from-slate-100/70 via-white to-white dark:from-zinc-800/40 dark:via-zinc-900 dark:to-zinc-900 border-slate-200 dark:border-zinc-800'
+          }`}
+        >
+          {/* Board Header with 3D Bullion Icon + Live Pulse */}
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-            <div>
-              <div className="flex items-center gap-2">
-                <span className="relative flex h-2.5 w-2.5">
-                  <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
-                  <span className="relative inline-flex rounded-full h-2.5 w-2.5 bg-emerald-500"></span>
-                </span>
-                <h3 className="font-display font-bold text-sm text-slate-900 dark:text-zinc-100">
-                  Bangladesh Live Market Price ({isGold ? 'স্বর্ণ' : 'রুপা'})
+            <div className="flex items-start sm:items-center gap-3 min-w-0">
+              <BullionVisual3D metal={metalType} className="w-11 h-11 sm:w-12 sm:h-12" />
+
+              <div className="min-w-0 flex-1">
+                <div className="flex items-center flex-wrap gap-1.5 sm:gap-2">
+                  <span className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-[10px] font-extrabold tracking-wider uppercase bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 border border-emerald-500/25 whitespace-nowrap shrink-0">
+                    <span className="relative flex h-2 w-2">
+                      <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75" />
+                      <span className="relative inline-flex rounded-full h-2 w-2 bg-emerald-500" />
+                    </span>
+                    LIVE
+                  </span>
+
+                  <span className="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-slate-100 dark:bg-zinc-800 text-slate-700 dark:text-zinc-300 border border-slate-200 dark:border-zinc-700 whitespace-nowrap shrink-0">
+                    {marketData.source}
+                  </span>
+                </div>
+
+                <h3 className="font-display font-bold text-sm sm:text-base text-slate-900 dark:text-zinc-100 mt-1 leading-snug">
+                  Bangladesh Market Price ({isGold ? 'স্বর্ণের লাইভ দর' : 'রুপার লাইভ দর'})
                 </h3>
-                <span className="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-400 border border-emerald-200 dark:border-emerald-900/50">
-                  {marketData.source}
-                </span>
+                <p className="text-[11px] text-slate-500 dark:text-zinc-400 mt-0.5">
+                  কার্যকর: <strong className="text-slate-700 dark:text-zinc-300">{marketData.effectiveDate}</strong> • সিঙ্ক: {lastSyncedTime}
+                </p>
               </div>
-              <p className="text-[11px] text-slate-500 dark:text-zinc-400 mt-1">
-                কার্যকর তারিখ: <strong className="text-slate-700 dark:text-zinc-300">{marketData.effectiveDate}</strong> • কার্ডে ক্লিক করে সরাসরি রেট সেট করুন অথবা নিচে কাস্টম দাম লিখুন
-              </p>
             </div>
 
-            <div className="flex items-center gap-2 self-start sm:self-auto">
+            <div className="flex items-center gap-2">
               <button
                 type="button"
                 onClick={loadLiveMarketPrices}
                 disabled={isRefreshing}
-                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-100 dark:bg-zinc-800 hover:bg-slate-200 dark:hover:bg-zinc-700 text-slate-700 dark:text-zinc-300 transition-colors disabled:opacity-60"
+                className="flex-1 sm:flex-initial inline-flex items-center justify-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold bg-white dark:bg-zinc-800 hover:bg-slate-50 dark:hover:bg-zinc-750 border border-slate-200 dark:border-zinc-700 text-slate-700 dark:text-zinc-300 transition-colors shadow-2xs disabled:opacity-60 whitespace-nowrap"
               >
                 <RefreshCw className={`w-3.5 h-3.5 ${isRefreshing ? 'animate-spin' : ''}`} />
                 <span>{isRefreshing ? 'Syncing...' : 'Refresh Live'}</span>
@@ -187,7 +208,7 @@ export const GoldCalculator: React.FC<GoldCalculatorProps> = ({ onBack, onShare 
                 href={marketData.sourceUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-xs font-medium text-blue-600 dark:text-blue-400 hover:bg-blue-50 dark:hover:bg-blue-950/40 transition-colors"
+                className="inline-flex items-center justify-center gap-1 px-3 py-1.5 rounded-xl text-xs font-semibold text-blue-600 dark:text-blue-400 bg-blue-50/70 dark:bg-blue-950/30 hover:bg-blue-100 dark:hover:bg-blue-950/50 border border-blue-200/70 dark:border-blue-900/40 transition-colors whitespace-nowrap shrink-0"
                 title="Verify on official BAJUS website"
               >
                 <span>BAJUS</span>
@@ -196,37 +217,35 @@ export const GoldCalculator: React.FC<GoldCalculatorProps> = ({ onBack, onShare 
             </div>
           </div>
 
-          {/* Metal Switcher Tabs (Gold vs Silver) */}
-          <div className="flex items-center justify-between flex-wrap gap-3">
-            <div className="inline-flex rounded-xl bg-slate-100 dark:bg-zinc-800 p-1">
-              <button
-                type="button"
-                onClick={() => handleSelectMetal('gold')}
-                className={`px-4 py-1.5 rounded-lg text-xs font-bold transition-all flex items-center gap-1.5 ${
-                  isGold
-                    ? 'bg-amber-500 text-white shadow-sm'
-                    : 'text-slate-600 dark:text-zinc-400 hover:text-slate-900 dark:hover:text-zinc-200'
-                }`}
-              >
-                <Sparkles className="w-3.5 h-3.5" />
-                <span>Gold (স্বর্ণ)</span>
-              </button>
-              <button
-                type="button"
-                onClick={() => handleSelectMetal('silver')}
-                className={`px-4 py-1.5 rounded-lg text-xs font-bold transition-all flex items-center gap-1.5 ${
-                  !isGold
-                    ? 'bg-slate-700 dark:bg-zinc-600 text-white shadow-sm'
-                    : 'text-slate-600 dark:text-zinc-400 hover:text-slate-900 dark:hover:text-zinc-200'
-                }`}
-              >
-                <span>Silver (রুপা)</span>
-              </button>
-            </div>
+          {/* Single-Line Metal Switcher Tabs (Gold vs Silver) */}
+          <div className="grid grid-cols-2 sm:inline-flex rounded-xl bg-slate-100 dark:bg-zinc-800/90 p-1 border border-slate-200/60 dark:border-zinc-700/60">
+            <button
+              type="button"
+              onClick={() => handleSelectMetal('gold')}
+              className={`px-4 py-2 rounded-lg text-xs font-bold transition-all flex items-center justify-center gap-1.5 whitespace-nowrap ${
+                isGold
+                  ? 'bg-amber-500 text-white shadow-sm'
+                  : 'text-slate-600 dark:text-zinc-400 hover:text-slate-900 dark:hover:text-zinc-200'
+              }`}
+            >
+              <Sparkles className="w-3.5 h-3.5 shrink-0" />
+              <span>Gold (স্বর্ণ)</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => handleSelectMetal('silver')}
+              className={`px-4 py-2 rounded-lg text-xs font-bold transition-all flex items-center justify-center gap-1.5 whitespace-nowrap ${
+                !isGold
+                  ? 'bg-slate-700 dark:bg-zinc-600 text-white shadow-sm'
+                  : 'text-slate-600 dark:text-zinc-400 hover:text-slate-900 dark:hover:text-zinc-200'
+              }`}
+            >
+              <span>Silver (রুপা)</span>
+            </button>
           </div>
 
-          {/* 4 Official BAJUS Purity Cards */}
-          <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
+          {/* 3D Animated Purity Cards (1-Col Horizontal on Mobile, 2-Col Tablet, 4-Col Desktop) */}
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5 sm:gap-3 perspective-stage">
             {PURITY_ORDER.map(purityKey => {
               const entry = currentMetalRates[purityKey];
               const isSelected = selectedPurity === purityKey && rateSourceMode === 'bajus';
@@ -236,88 +255,126 @@ export const GoldCalculator: React.FC<GoldCalculatorProps> = ({ onBack, onShare 
                   key={purityKey}
                   type="button"
                   onClick={() => handleSelectPurity(purityKey)}
-                  className={`p-3.5 rounded-xl border text-left transition-all flex flex-col justify-between ${
+                  className={`bullion-card-3d relative overflow-hidden p-3.5 rounded-xl border text-left flex items-center justify-between sm:flex-col sm:items-stretch sm:justify-between gap-2 ${
                     isSelected
                       ? isGold
-                        ? 'bg-amber-50/80 dark:bg-amber-950/30 border-amber-400 dark:border-amber-600 ring-1 ring-amber-400/50'
-                        : 'bg-slate-100 dark:bg-zinc-800 border-slate-500 dark:border-zinc-500 ring-1 ring-slate-400/40'
-                      : 'bg-slate-50/70 dark:bg-zinc-850/60 border-slate-200 dark:border-zinc-800 hover:border-slate-300 dark:hover:border-zinc-700'
+                        ? 'gold-card-active-3d bg-gradient-to-br from-amber-50 via-amber-50/70 to-white dark:from-amber-950/50 dark:via-amber-950/25 dark:to-zinc-900 border-amber-400 dark:border-amber-500'
+                        : 'silver-card-active-3d bg-gradient-to-br from-slate-100 via-slate-50 to-white dark:from-zinc-800 dark:via-zinc-850 dark:to-zinc-900 border-slate-400 dark:border-zinc-500'
+                      : 'bg-white/90 dark:bg-zinc-850/70 border-slate-200 dark:border-zinc-800 hover:border-slate-300 dark:hover:border-zinc-700'
                   }`}
                 >
-                  <div className="flex items-center justify-between gap-1 mb-1.5">
-                    <span className="text-xs font-bold text-slate-900 dark:text-zinc-100">
-                      {entry.label}
-                    </span>
-                    <span className="text-[10px] font-medium text-slate-500 dark:text-zinc-400">
-                      {entry.purityDesc}
-                    </span>
+                  {/* Animated Diagonal Metallic Shimmer Sweep on Active Card */}
+                  {isSelected && (
+                    <span
+                      aria-hidden="true"
+                      className="pointer-events-none absolute inset-y-0 left-0 w-1/2 bg-gradient-to-r from-transparent via-white/45 dark:via-white/10 to-transparent animate-sheen"
+                    />
+                  )}
+
+                  {/* Left on Mobile / Top on Desktop: Karat & Purity */}
+                  <div className="min-w-0 relative z-10">
+                    <div className="flex items-center gap-1.5">
+                      <span className="text-xs sm:text-sm font-bold text-slate-900 dark:text-zinc-100 truncate">
+                        {entry.label}
+                      </span>
+                      {isSelected && (
+                        <span
+                          className={`inline-flex items-center justify-center w-4 h-4 rounded-full text-white shrink-0 ${
+                            isGold ? 'bg-amber-500' : 'bg-slate-600 dark:bg-zinc-500'
+                          }`}
+                        >
+                          <Check className="w-2.5 h-2.5 stroke-[3]" />
+                        </span>
+                      )}
+                    </div>
+                    <div className="text-[11px] text-slate-500 dark:text-zinc-400 mt-0.5 truncate">
+                      {entry.purityDesc} • {entry.banglaLabel}
+                    </div>
                   </div>
-                  <div className="font-display font-extrabold text-base sm:text-lg text-slate-900 dark:text-zinc-100">
-                    ৳{entry.perVori.toLocaleString()}
-                    <span className="text-[10px] font-normal text-slate-500 dark:text-zinc-400">/ভরি</span>
-                  </div>
-                  <div className="text-[11px] text-slate-500 dark:text-zinc-400 mt-0.5">
-                    ৳{entry.perGram.toLocaleString()}/গ্রাম • {entry.banglaLabel}
+
+                  {/* Right on Mobile / Bottom on Desktop: Price per Vori & Gram */}
+                  <div className="text-right sm:text-left sm:mt-2 flex-shrink-0 relative z-10">
+                    <div className="flex items-baseline justify-end sm:justify-start gap-1 whitespace-nowrap">
+                      <AnimatedTaka
+                        value={entry.perVori}
+                        className="font-display font-extrabold text-base sm:text-lg text-slate-900 dark:text-zinc-100"
+                      />
+                      <span className="text-[10px] font-medium text-slate-500 dark:text-zinc-400">
+                        /ভরি
+                      </span>
+                    </div>
+                    <div className="text-[11px] font-medium text-slate-500 dark:text-zinc-400 whitespace-nowrap">
+                      ৳{entry.perGram.toLocaleString()}/গ্রাম
+                    </div>
                   </div>
                 </button>
               );
             })}
           </div>
 
-          {/* Live Global Spot Reference Strip */}
+          {/* Clean Live Global Spot Mini-Dashboard */}
           {spotRates && (
-            <div className="pt-3 border-t border-slate-100 dark:border-zinc-800 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-[11px] text-slate-600 dark:text-zinc-400">
-              <div className="flex items-center flex-wrap gap-x-3 gap-y-1">
-                <span className="inline-flex items-center gap-1 font-semibold text-slate-700 dark:text-zinc-300">
-                  <Globe className="w-3.5 h-3.5 text-blue-500" />
-                  Live Global Spot:
+            <div className="pt-3 border-t border-slate-200/70 dark:border-zinc-800 space-y-2.5">
+              <div className="flex items-center justify-between gap-2 flex-wrap">
+                <span className="inline-flex items-center gap-1.5 text-[11px] font-bold text-slate-700 dark:text-zinc-300">
+                  <Globe className="w-3.5 h-3.5 text-blue-500 shrink-0" />
+                  Live Global Spot Feed
                 </span>
-                <span>
-                  Gold <strong>${spotRates.xauUsdPerOz.toLocaleString()}/oz</strong>
-                </span>
-                <span>•</span>
-                <span>
-                  Silver <strong>${spotRates.xagUsdPerOz.toLocaleString()}/oz</strong>
-                </span>
-                <span>•</span>
-                <span>
-                  USD/BDT <strong>৳{spotRates.usdToBdt}</strong>
-                </span>
-                <span>•</span>
-                <span>
-                  Spot {activeBajusEntry.label.split(' ')[0]} Eqv:{' '}
-                  <strong>
-                    ৳
-                    {Math.round(
-                      (isGold ? spotRates.gold24kBdtPerGram : spotRates.silver24kBdtPerGram) *
-                        activeBajusEntry.purityRatio *
-                        GRAMS_PER_VORI
-                    ).toLocaleString()}
-                    /ভরি
-                  </strong>
-                </span>
+
+                <button
+                  type="button"
+                  onClick={handleApplySpotRate}
+                  className="text-[11px] font-semibold px-2.5 py-1 rounded-lg bg-blue-50 dark:bg-blue-950/40 text-blue-600 dark:text-blue-400 hover:bg-blue-100 dark:hover:bg-blue-900/40 border border-blue-200/70 dark:border-blue-900/50 transition-colors whitespace-nowrap"
+                >
+                  Use Spot Eqv (৳
+                  {Math.round(
+                    (isGold ? spotRates.gold24kBdtPerGram : spotRates.silver24kBdtPerGram) *
+                      activeBajusEntry.purityRatio *
+                      GRAMS_PER_VORI
+                  ).toLocaleString()}
+                  /ভরি)
+                </button>
               </div>
 
-              <button
-                type="button"
-                onClick={handleApplySpotRate}
-                className="text-blue-600 dark:text-blue-400 font-semibold hover:underline self-start sm:self-auto whitespace-nowrap"
-              >
-                Use Global Spot Rate
-              </button>
+              <div className="grid grid-cols-3 gap-2">
+                <div className="px-2.5 py-2 rounded-xl bg-slate-50 dark:bg-zinc-850/80 border border-slate-200/70 dark:border-zinc-800">
+                  <div className="text-[10px] text-slate-500 dark:text-zinc-400 font-medium truncate">
+                    Gold (XAU)
+                  </div>
+                  <div className="text-xs font-bold text-slate-900 dark:text-zinc-100 tabular-nums truncate">
+                    ${spotRates.xauUsdPerOz.toLocaleString()}/oz
+                  </div>
+                </div>
+                <div className="px-2.5 py-2 rounded-xl bg-slate-50 dark:bg-zinc-850/80 border border-slate-200/70 dark:border-zinc-800">
+                  <div className="text-[10px] text-slate-500 dark:text-zinc-400 font-medium truncate">
+                    Silver (XAG)
+                  </div>
+                  <div className="text-xs font-bold text-slate-900 dark:text-zinc-100 tabular-nums truncate">
+                    ${spotRates.xagUsdPerOz.toLocaleString()}/oz
+                  </div>
+                </div>
+                <div className="px-2.5 py-2 rounded-xl bg-slate-50 dark:bg-zinc-850/80 border border-slate-200/70 dark:border-zinc-800">
+                  <div className="text-[10px] text-slate-500 dark:text-zinc-400 font-medium truncate">
+                    USD → BDT
+                  </div>
+                  <div className="text-xs font-bold text-slate-900 dark:text-zinc-100 tabular-nums truncate">
+                    ৳{spotRates.usdToBdt}
+                  </div>
+                </div>
+              </div>
             </div>
           )}
         </div>
 
         {/* Weight & Custom Price Controls Card */}
-        <div className="p-6 rounded-2xl bg-white dark:bg-zinc-900 border border-slate-200 dark:border-zinc-800 shadow-sm space-y-5">
+        <div className="p-4 sm:p-6 rounded-2xl bg-white dark:bg-zinc-900 border border-slate-200 dark:border-zinc-800 shadow-sm space-y-5">
           {/* Mode Switcher */}
           <div className="flex items-center justify-between flex-wrap gap-2">
             <div className="flex rounded-xl bg-slate-100 dark:bg-zinc-800 p-1">
               <button
                 type="button"
                 onClick={() => setInputMode('vori')}
-                className={`px-3.5 py-1.5 rounded-lg text-xs font-bold transition-all ${
+                className={`px-3 sm:px-3.5 py-1.5 rounded-lg text-xs font-bold transition-all whitespace-nowrap ${
                   inputMode === 'vori'
                     ? 'bg-blue-600 text-white shadow-sm'
                     : 'text-slate-600 dark:text-zinc-400'
@@ -328,7 +385,7 @@ export const GoldCalculator: React.FC<GoldCalculatorProps> = ({ onBack, onShare 
               <button
                 type="button"
                 onClick={() => setInputMode('grams')}
-                className={`px-3.5 py-1.5 rounded-lg text-xs font-bold transition-all ${
+                className={`px-3 sm:px-3.5 py-1.5 rounded-lg text-xs font-bold transition-all whitespace-nowrap ${
                   inputMode === 'grams'
                     ? 'bg-blue-600 text-white shadow-sm'
                     : 'text-slate-600 dark:text-zinc-400'
@@ -341,7 +398,7 @@ export const GoldCalculator: React.FC<GoldCalculatorProps> = ({ onBack, onShare 
             <button
               type="button"
               onClick={handleSaveCalculation}
-              className="px-3.5 py-1.5 rounded-xl text-xs font-semibold bg-slate-100 dark:bg-zinc-800 text-slate-700 dark:text-zinc-300 hover:bg-slate-200 dark:hover:bg-zinc-700 transition-colors"
+              className="px-3.5 py-1.5 rounded-xl text-xs font-semibold bg-slate-100 dark:bg-zinc-800 text-slate-700 dark:text-zinc-300 hover:bg-slate-200 dark:hover:bg-zinc-700 transition-colors whitespace-nowrap"
             >
               Save Calculation
             </button>
@@ -349,14 +406,14 @@ export const GoldCalculator: React.FC<GoldCalculatorProps> = ({ onBack, onShare 
 
           {/* Weight Inputs */}
           {inputMode === 'vori' ? (
-            <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+            <div className="grid grid-cols-3 gap-2.5 sm:gap-4">
               <div className="flex flex-col">
                 <label className="min-h-[2.5rem] flex flex-col justify-end mb-2">
                   <span className="text-xs font-bold text-slate-800 dark:text-zinc-200 uppercase tracking-wider">
-                    Vori (তোলা)
+                    Vori (ভরি)
                   </span>
-                  <span className="text-[11px] text-slate-500 dark:text-zinc-400 font-normal">
-                    ভরি (১ ভরি = ১৬ আনা)
+                  <span className="text-[10px] sm:text-[11px] text-slate-500 dark:text-zinc-400 font-normal truncate">
+                    ১ ভরি = ১৬ আনা
                   </span>
                 </label>
                 <input
@@ -364,7 +421,7 @@ export const GoldCalculator: React.FC<GoldCalculatorProps> = ({ onBack, onShare 
                   min="0"
                   value={vori}
                   onChange={e => setVori(parseFloat(e.target.value) || 0)}
-                  className="w-full h-11 px-3.5 rounded-xl bg-slate-50 dark:bg-zinc-800 border border-slate-200 dark:border-zinc-700 text-sm font-bold text-slate-900 dark:text-zinc-100 outline-none focus:border-blue-600 focus:bg-white dark:focus:bg-zinc-850 transition-colors"
+                  className="w-full h-11 px-3 rounded-xl bg-slate-50 dark:bg-zinc-800 border border-slate-200 dark:border-zinc-700 text-sm font-bold text-slate-900 dark:text-zinc-100 outline-none focus:border-blue-600 focus:bg-white dark:focus:bg-zinc-850 transition-colors"
                 />
               </div>
 
@@ -373,7 +430,7 @@ export const GoldCalculator: React.FC<GoldCalculatorProps> = ({ onBack, onShare 
                   <span className="text-xs font-bold text-slate-800 dark:text-zinc-200 uppercase tracking-wider">
                     Ana (আনা)
                   </span>
-                  <span className="text-[11px] text-slate-500 dark:text-zinc-400 font-normal">
+                  <span className="text-[10px] sm:text-[11px] text-slate-500 dark:text-zinc-400 font-normal truncate">
                     ১/১৬ ভরি (০–১৫)
                   </span>
                 </label>
@@ -383,7 +440,7 @@ export const GoldCalculator: React.FC<GoldCalculatorProps> = ({ onBack, onShare 
                   max="15"
                   value={ana}
                   onChange={e => setAna(parseFloat(e.target.value) || 0)}
-                  className="w-full h-11 px-3.5 rounded-xl bg-slate-50 dark:bg-zinc-800 border border-slate-200 dark:border-zinc-700 text-sm font-bold text-slate-900 dark:text-zinc-100 outline-none focus:border-blue-600 focus:bg-white dark:focus:bg-zinc-850 transition-colors"
+                  className="w-full h-11 px-3 rounded-xl bg-slate-50 dark:bg-zinc-800 border border-slate-200 dark:border-zinc-700 text-sm font-bold text-slate-900 dark:text-zinc-100 outline-none focus:border-blue-600 focus:bg-white dark:focus:bg-zinc-850 transition-colors"
                 />
               </div>
 
@@ -392,7 +449,7 @@ export const GoldCalculator: React.FC<GoldCalculatorProps> = ({ onBack, onShare 
                   <span className="text-xs font-bold text-slate-800 dark:text-zinc-200 uppercase tracking-wider">
                     Roti (রতি)
                   </span>
-                  <span className="text-[11px] text-slate-500 dark:text-zinc-400 font-normal">
+                  <span className="text-[10px] sm:text-[11px] text-slate-500 dark:text-zinc-400 font-normal truncate">
                     ১/৬ আনা (০–৫)
                   </span>
                 </label>
@@ -402,7 +459,7 @@ export const GoldCalculator: React.FC<GoldCalculatorProps> = ({ onBack, onShare 
                   max="5"
                   value={roti}
                   onChange={e => setRoti(parseFloat(e.target.value) || 0)}
-                  className="w-full h-11 px-3.5 rounded-xl bg-slate-50 dark:bg-zinc-800 border border-slate-200 dark:border-zinc-700 text-sm font-bold text-slate-900 dark:text-zinc-100 outline-none focus:border-blue-600 focus:bg-white dark:focus:bg-zinc-850 transition-colors"
+                  className="w-full h-11 px-3 rounded-xl bg-slate-50 dark:bg-zinc-800 border border-slate-200 dark:border-zinc-700 text-sm font-bold text-slate-900 dark:text-zinc-100 outline-none focus:border-blue-600 focus:bg-white dark:focus:bg-zinc-850 transition-colors"
                 />
               </div>
             </div>
@@ -444,14 +501,14 @@ export const GoldCalculator: React.FC<GoldCalculatorProps> = ({ onBack, onShare 
                     <button
                       type="button"
                       onClick={handleResetToBajus}
-                      className="inline-flex items-center gap-1 text-[10px] font-semibold text-blue-600 dark:text-blue-400 hover:underline"
+                      className="inline-flex items-center gap-1 text-[10px] font-semibold text-blue-600 dark:text-blue-400 hover:underline whitespace-nowrap"
                       title="Reset to official BAJUS rate"
                     >
                       <RotateCcw className="w-2.5 h-2.5" />
                       BAJUS Rate
                     </button>
                   ) : (
-                    <span className="inline-flex items-center gap-1 text-[10px] font-semibold text-emerald-600 dark:text-emerald-400">
+                    <span className="inline-flex items-center gap-1 text-[10px] font-semibold text-emerald-600 dark:text-emerald-400 whitespace-nowrap">
                       <Edit3 className="w-2.5 h-2.5" />
                       Editable
                     </span>
@@ -473,7 +530,7 @@ export const GoldCalculator: React.FC<GoldCalculatorProps> = ({ onBack, onShare 
                   className="w-full h-11 pl-8 pr-20 rounded-xl bg-slate-50 dark:bg-zinc-800 border border-slate-200 dark:border-zinc-700 text-sm font-bold text-slate-900 dark:text-zinc-100 outline-none focus:border-blue-600 focus:bg-white dark:focus:bg-zinc-850 transition-colors"
                 />
                 <span
-                  className={`absolute right-2.5 top-1/2 -translate-y-1/2 text-[10px] font-bold px-2 py-0.5 rounded-md ${
+                  className={`absolute right-2.5 top-1/2 -translate-y-1/2 text-[10px] font-bold px-2 py-0.5 rounded-md whitespace-nowrap ${
                     rateSourceMode === 'bajus'
                       ? 'bg-emerald-100 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-400'
                       : rateSourceMode === 'spot'
@@ -578,12 +635,12 @@ export const GoldCalculator: React.FC<GoldCalculatorProps> = ({ onBack, onShare 
           </div>
         </div>
 
-        {/* Results Banner */}
+        {/* 3D Metallic Animated Results Banner */}
         <div
-          className={`p-6 rounded-2xl border shadow-xs ${
+          className={`relative overflow-hidden p-5 sm:p-6 rounded-2xl border shadow-sm ${
             isGold
-              ? 'bg-amber-50/60 dark:bg-amber-950/30 border-amber-300 dark:border-amber-800/60'
-              : 'bg-slate-100/80 dark:bg-zinc-900 border-slate-300 dark:border-zinc-700'
+              ? 'gold-card-active-3d bg-gradient-to-br from-amber-50/90 via-amber-50/40 to-white dark:from-amber-950/40 dark:via-amber-950/20 dark:to-zinc-900 border-amber-300 dark:border-amber-800/60'
+              : 'silver-card-active-3d bg-gradient-to-br from-slate-100 via-slate-50 to-white dark:from-zinc-800/70 dark:via-zinc-900 dark:to-zinc-900 border-slate-300 dark:border-zinc-700'
           }`}
         >
           <div className="flex items-center justify-between flex-wrap gap-2">
@@ -592,9 +649,9 @@ export const GoldCalculator: React.FC<GoldCalculatorProps> = ({ onBack, onShare 
                 isGold ? 'text-amber-800 dark:text-amber-400' : 'text-slate-700 dark:text-zinc-300'
               }`}
             >
-              Total {isGold ? 'Gold' : 'Silver'} Buying Price (সর্বমোট ক্রয়মূল্য — ভ্যাট ও মজুরি সহ)
+              Total {isGold ? 'Gold' : 'Silver'} Buying Price (সর্বমোট মূল্য)
             </span>
-            <span className="text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-white/80 dark:bg-zinc-800 text-slate-700 dark:text-zinc-300 border border-slate-200/80 dark:border-zinc-700">
+            <span className="text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-white/90 dark:bg-zinc-800 text-slate-700 dark:text-zinc-300 border border-slate-200/80 dark:border-zinc-700 whitespace-nowrap">
               {rateSourceMode === 'bajus'
                 ? `${activeBajusEntry.banglaLabel} (${marketData.effectiveDate})`
                 : rateSourceMode === 'spot'
@@ -603,40 +660,43 @@ export const GoldCalculator: React.FC<GoldCalculatorProps> = ({ onBack, onShare 
             </span>
           </div>
 
-          <div className="mt-2 font-display font-extrabold text-3xl sm:text-4xl text-slate-900 dark:text-zinc-100">
-            ৳{result.totalPrice.toLocaleString()}
+          <div className="mt-2.5 font-display font-extrabold text-3xl sm:text-4xl text-slate-900 dark:text-zinc-100">
+            <AnimatedTaka value={result.totalPrice} />
           </div>
-          <span className="text-xs text-slate-600 dark:text-zinc-400">
+          <span className="text-xs text-slate-600 dark:text-zinc-400 block mt-1">
             মোট ওজন: {result.totalVori} ভরি ({result.vori} ভরি {result.ana} আনা {result.roti} রতি) ={' '}
             {result.totalGrams} গ্রাম
           </span>
 
           <div
-            className={`mt-4 pt-4 border-t grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs ${
+            className={`mt-4 pt-4 border-t grid grid-cols-3 gap-2 sm:gap-3 text-xs ${
               isGold
-                ? 'border-amber-200 dark:border-amber-900/50'
+                ? 'border-amber-200/80 dark:border-amber-900/50'
                 : 'border-slate-200 dark:border-zinc-800'
             }`}
           >
             <div>
-              <span className="text-slate-500">
-                {isGold ? 'Gold Value (স্বর্ণের মূল্য):' : 'Silver Value (রুপার মূল্য):'}
+              <span className="text-[11px] text-slate-500 block">
+                {isGold ? 'স্বর্ণের মূল্য' : 'রুপার মূল্য'}
               </span>
-              <div className="font-bold text-slate-900 dark:text-zinc-100">
-                ৳{result.goldPrice.toLocaleString()}
-              </div>
+              <AnimatedTaka
+                value={result.goldPrice}
+                className="font-bold text-sm sm:text-base text-slate-900 dark:text-zinc-100"
+              />
             </div>
             <div>
-              <span className="text-slate-500">Making Charge (মজুরি):</span>
-              <div className="font-bold text-slate-900 dark:text-zinc-100">
-                ৳{result.makingCharge.toLocaleString()}
-              </div>
+              <span className="text-[11px] text-slate-500 block">মজুরি (Making)</span>
+              <AnimatedTaka
+                value={result.makingCharge}
+                className="font-bold text-sm sm:text-base text-slate-900 dark:text-zinc-100"
+              />
             </div>
             <div>
-              <span className="text-slate-500">Govt VAT ({vatPct}%):</span>
-              <div className="font-bold text-rose-600 dark:text-rose-400">
-                ৳{result.vatAmount.toLocaleString()}
-              </div>
+              <span className="text-[11px] text-slate-500 block">ভ্যাট ({vatPct}%)</span>
+              <AnimatedTaka
+                value={result.vatAmount}
+                className="font-bold text-sm sm:text-base text-rose-600 dark:text-rose-400"
+              />
             </div>
           </div>
         </div>

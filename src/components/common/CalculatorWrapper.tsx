@@ -56,7 +56,7 @@ export const CalculatorWrapper: React.FC<CalculatorWrapperProps> = ({
       </div>
 
       {/* Calculator Body Container */}
-      <GlassCard className="p-4 sm:p-6 md:p-8">
+      <GlassCard className="p-3.5 sm:p-6 md:p-8">
         {children}
       </GlassCard>
     </div>
