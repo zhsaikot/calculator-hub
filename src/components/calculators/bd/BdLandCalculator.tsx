@@ -111,55 +111,75 @@ export const BdLandCalculator: React.FC<BdLandCalculatorProps> = ({ onBack, onSh
               </div>
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                <div>
-                  <label className="block text-xs font-semibold text-slate-600 dark:text-zinc-400 mb-1">
-                    North Length (উত্তর বাহুর দৈর্ঘ্য - ফুট):
+                <div className="flex flex-col">
+                  <label className="min-h-[2.25rem] flex flex-col justify-end mb-1.5">
+                    <span className="text-xs font-bold text-slate-800 dark:text-zinc-200">
+                      North Length
+                    </span>
+                    <span className="text-[11px] text-slate-500 dark:text-zinc-400">
+                      উত্তর বাহুর দৈর্ঘ্য (ফুট)
+                    </span>
                   </label>
                   <input
                     type="number"
                     min="0"
                     value={north}
                     onChange={e => setNorth(parseFloat(e.target.value) || 0)}
-                    className="w-full px-3.5 py-2 rounded-xl bg-slate-50 dark:bg-zinc-800 border border-slate-200 dark:border-zinc-700 text-sm font-bold text-slate-900 dark:text-zinc-100 outline-none"
+                    className="w-full h-11 px-3.5 rounded-xl bg-slate-50 dark:bg-zinc-800 border border-slate-200 dark:border-zinc-700 text-sm font-bold text-slate-900 dark:text-zinc-100 outline-none focus:border-blue-600 transition-colors"
                   />
                 </div>
 
-                <div>
-                  <label className="block text-xs font-semibold text-slate-600 dark:text-zinc-400 mb-1">
-                    South Length (দক্ষিণ বাহুর দৈর্ঘ্য - ফুট):
+                <div className="flex flex-col">
+                  <label className="min-h-[2.25rem] flex flex-col justify-end mb-1.5">
+                    <span className="text-xs font-bold text-slate-800 dark:text-zinc-200">
+                      South Length
+                    </span>
+                    <span className="text-[11px] text-slate-500 dark:text-zinc-400">
+                      দক্ষিণ বাহুর দৈর্ঘ্য (ফুট)
+                    </span>
                   </label>
                   <input
                     type="number"
                     min="0"
                     value={south}
                     onChange={e => setSouth(parseFloat(e.target.value) || 0)}
-                    className="w-full px-3.5 py-2 rounded-xl bg-slate-50 dark:bg-zinc-800 border border-slate-200 dark:border-zinc-700 text-sm font-bold text-slate-900 dark:text-zinc-100 outline-none"
+                    className="w-full h-11 px-3.5 rounded-xl bg-slate-50 dark:bg-zinc-800 border border-slate-200 dark:border-zinc-700 text-sm font-bold text-slate-900 dark:text-zinc-100 outline-none focus:border-blue-600 transition-colors"
                   />
                 </div>
 
-                <div>
-                  <label className="block text-xs font-semibold text-slate-600 dark:text-zinc-400 mb-1">
-                    East Width (পূর্ব বাহুর প্রস্থ - ফুট):
+                <div className="flex flex-col">
+                  <label className="min-h-[2.25rem] flex flex-col justify-end mb-1.5">
+                    <span className="text-xs font-bold text-slate-800 dark:text-zinc-200">
+                      East Width
+                    </span>
+                    <span className="text-[11px] text-slate-500 dark:text-zinc-400">
+                      পূর্ব বাহুর প্রস্থ (ফুট)
+                    </span>
                   </label>
                   <input
                     type="number"
                     min="0"
                     value={east}
                     onChange={e => setEast(parseFloat(e.target.value) || 0)}
-                    className="w-full px-3.5 py-2 rounded-xl bg-slate-50 dark:bg-zinc-800 border border-slate-200 dark:border-zinc-700 text-sm font-bold text-slate-900 dark:text-zinc-100 outline-none"
+                    className="w-full h-11 px-3.5 rounded-xl bg-slate-50 dark:bg-zinc-800 border border-slate-200 dark:border-zinc-700 text-sm font-bold text-slate-900 dark:text-zinc-100 outline-none focus:border-blue-600 transition-colors"
                   />
                 </div>
 
-                <div>
-                  <label className="block text-xs font-semibold text-slate-600 dark:text-zinc-400 mb-1">
-                    West Width (পশ্চিম বাহুর প্রস্থ - ফুট):
+                <div className="flex flex-col">
+                  <label className="min-h-[2.25rem] flex flex-col justify-end mb-1.5">
+                    <span className="text-xs font-bold text-slate-800 dark:text-zinc-200">
+                      West Width
+                    </span>
+                    <span className="text-[11px] text-slate-500 dark:text-zinc-400">
+                      পশ্চিম বাহুর প্রস্থ (ফুট)
+                    </span>
                   </label>
                   <input
                     type="number"
                     min="0"
                     value={west}
                     onChange={e => setWest(parseFloat(e.target.value) || 0)}
-                    className="w-full px-3.5 py-2 rounded-xl bg-slate-50 dark:bg-zinc-800 border border-slate-200 dark:border-zinc-700 text-sm font-bold text-slate-900 dark:text-zinc-100 outline-none"
+                    className="w-full h-11 px-3.5 rounded-xl bg-slate-50 dark:bg-zinc-800 border border-slate-200 dark:border-zinc-700 text-sm font-bold text-slate-900 dark:text-zinc-100 outline-none focus:border-blue-600 transition-colors"
                   />
                 </div>
               </div>

@@ -90,23 +90,33 @@ export const GoldCalculator: React.FC<GoldCalculatorProps> = ({ onBack, onShare 
 
           {/* Weight Inputs */}
           {inputMode === 'vori' ? (
-            <div className="grid grid-cols-3 gap-3">
-              <div>
-                <label className="block text-xs font-bold text-slate-700 dark:text-zinc-300 mb-1">
-                  Vori (ভরি / তোলা)
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+              <div className="flex flex-col">
+                <label className="min-h-[2.5rem] flex flex-col justify-end mb-2">
+                  <span className="text-xs font-bold text-slate-800 dark:text-zinc-200 uppercase tracking-wider">
+                    Vori (তোলা)
+                  </span>
+                  <span className="text-[11px] text-slate-500 dark:text-zinc-400 font-normal">
+                    ভরি (১ ভরি = ১৬ আনা)
+                  </span>
                 </label>
                 <input
                   type="number"
                   min="0"
                   value={vori}
                   onChange={e => setVori(parseFloat(e.target.value) || 0)}
-                  className="w-full px-3.5 py-2 rounded-xl bg-slate-50 dark:bg-zinc-800 border border-slate-200 dark:border-zinc-700 text-sm font-bold text-slate-900 dark:text-zinc-100 outline-none"
+                  className="w-full h-11 px-3.5 rounded-xl bg-slate-50 dark:bg-zinc-800 border border-slate-200 dark:border-zinc-700 text-sm font-bold text-slate-900 dark:text-zinc-100 outline-none focus:border-blue-600 focus:bg-white dark:focus:bg-zinc-850 transition-colors"
                 />
               </div>
 
-              <div>
-                <label className="block text-xs font-bold text-slate-700 dark:text-zinc-300 mb-1">
-                  Ana (আনা - ১/১৬)
+              <div className="flex flex-col">
+                <label className="min-h-[2.5rem] flex flex-col justify-end mb-2">
+                  <span className="text-xs font-bold text-slate-800 dark:text-zinc-200 uppercase tracking-wider">
+                    Ana (আনা)
+                  </span>
+                  <span className="text-[11px] text-slate-500 dark:text-zinc-400 font-normal">
+                    ১/১৬ ভরি (০–১৫)
+                  </span>
                 </label>
                 <input
                   type="number"
@@ -114,13 +124,18 @@ export const GoldCalculator: React.FC<GoldCalculatorProps> = ({ onBack, onShare 
                   max="15"
                   value={ana}
                   onChange={e => setAna(parseFloat(e.target.value) || 0)}
-                  className="w-full px-3.5 py-2 rounded-xl bg-slate-50 dark:bg-zinc-800 border border-slate-200 dark:border-zinc-700 text-sm font-bold text-slate-900 dark:text-zinc-100 outline-none"
+                  className="w-full h-11 px-3.5 rounded-xl bg-slate-50 dark:bg-zinc-800 border border-slate-200 dark:border-zinc-700 text-sm font-bold text-slate-900 dark:text-zinc-100 outline-none focus:border-blue-600 focus:bg-white dark:focus:bg-zinc-850 transition-colors"
                 />
               </div>
 
-              <div>
-                <label className="block text-xs font-bold text-slate-700 dark:text-zinc-300 mb-1">
-                  Roti (রতি - ১/৯৬)
+              <div className="flex flex-col">
+                <label className="min-h-[2.5rem] flex flex-col justify-end mb-2">
+                  <span className="text-xs font-bold text-slate-800 dark:text-zinc-200 uppercase tracking-wider">
+                    Roti (রতি)
+                  </span>
+                  <span className="text-[11px] text-slate-500 dark:text-zinc-400 font-normal">
+                    ১/৬ আনা (০–৫)
+                  </span>
                 </label>
                 <input
                   type="number"
@@ -128,14 +143,19 @@ export const GoldCalculator: React.FC<GoldCalculatorProps> = ({ onBack, onShare 
                   max="5"
                   value={roti}
                   onChange={e => setRoti(parseFloat(e.target.value) || 0)}
-                  className="w-full px-3.5 py-2 rounded-xl bg-slate-50 dark:bg-zinc-800 border border-slate-200 dark:border-zinc-700 text-sm font-bold text-slate-900 dark:text-zinc-100 outline-none"
+                  className="w-full h-11 px-3.5 rounded-xl bg-slate-50 dark:bg-zinc-800 border border-slate-200 dark:border-zinc-700 text-sm font-bold text-slate-900 dark:text-zinc-100 outline-none focus:border-blue-600 focus:bg-white dark:focus:bg-zinc-850 transition-colors"
                 />
               </div>
             </div>
           ) : (
-            <div>
-              <label className="block text-xs font-bold text-slate-700 dark:text-zinc-300 mb-1">
-                Weight in Grams (গ্রামে ওজন)
+            <div className="flex flex-col">
+              <label className="min-h-[2.5rem] flex flex-col justify-end mb-2">
+                <span className="text-xs font-bold text-slate-800 dark:text-zinc-200 uppercase tracking-wider">
+                  Weight in Grams
+                </span>
+                <span className="text-[11px] text-slate-500 dark:text-zinc-400 font-normal">
+                  গ্রামে মোট স্বর্ণের ওজন (১ ভরি = ১১.৬৬৪ গ্রাম)
+                </span>
               </label>
               <div className="relative">
                 <input
@@ -144,7 +164,7 @@ export const GoldCalculator: React.FC<GoldCalculatorProps> = ({ onBack, onShare 
                   step="0.001"
                   value={grams}
                   onChange={e => setGrams(parseFloat(e.target.value) || 0)}
-                  className="w-full px-4 py-2.5 rounded-xl bg-slate-50 dark:bg-zinc-800 border border-slate-200 dark:border-zinc-700 text-base font-bold text-slate-900 dark:text-zinc-100 outline-none"
+                  className="w-full h-11 px-4 pr-10 rounded-xl bg-slate-50 dark:bg-zinc-800 border border-slate-200 dark:border-zinc-700 text-base font-bold text-slate-900 dark:text-zinc-100 outline-none focus:border-blue-600 focus:bg-white dark:focus:bg-zinc-850 transition-colors"
                 />
                 <span className="absolute right-4 top-1/2 -translate-y-1/2 text-xs font-bold text-slate-400">
                   g
@@ -154,44 +174,74 @@ export const GoldCalculator: React.FC<GoldCalculatorProps> = ({ onBack, onShare 
           )}
 
           {/* Pricing Parameters */}
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 pt-2 border-t border-slate-100 dark:border-zinc-800">
-            <div>
-              <label className="block text-xs font-bold text-slate-700 dark:text-zinc-300 mb-1">
-                Gold Rate per Vori (প্রতি ভরি রেট - টাকা)
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-4 pt-4 border-t border-slate-100 dark:border-zinc-800">
+            <div className="flex flex-col">
+              <label className="min-h-[2.5rem] flex flex-col justify-end mb-2">
+                <span className="text-xs font-bold text-slate-800 dark:text-zinc-200 uppercase tracking-wider">
+                  Gold Rate / Vori
+                </span>
+                <span className="text-[11px] text-slate-500 dark:text-zinc-400 font-normal">
+                  প্রতি ভরি রেট (টাকা)
+                </span>
               </label>
-              <input
-                type="number"
-                min="0"
-                value={pricePerVori}
-                onChange={e => setPricePerVori(parseFloat(e.target.value) || 0)}
-                className="w-full px-3.5 py-2 rounded-xl bg-slate-50 dark:bg-zinc-800 border border-slate-200 dark:border-zinc-700 text-sm font-bold text-slate-900 dark:text-zinc-100 outline-none"
-              />
+              <div className="relative">
+                <span className="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 font-bold text-sm">
+                  ৳
+                </span>
+                <input
+                  type="number"
+                  min="0"
+                  value={pricePerVori}
+                  onChange={e => setPricePerVori(parseFloat(e.target.value) || 0)}
+                  className="w-full h-11 pl-8 pr-4 rounded-xl bg-slate-50 dark:bg-zinc-800 border border-slate-200 dark:border-zinc-700 text-sm font-bold text-slate-900 dark:text-zinc-100 outline-none focus:border-blue-600 focus:bg-white dark:focus:bg-zinc-850 transition-colors"
+                />
+              </div>
             </div>
 
-            <div>
-              <label className="block text-xs font-bold text-slate-700 dark:text-zinc-300 mb-1">
-                Making Charge/Vori (মজুরি - প্রতি ভরি)
+            <div className="flex flex-col">
+              <label className="min-h-[2.5rem] flex flex-col justify-end mb-2">
+                <span className="text-xs font-bold text-slate-800 dark:text-zinc-200 uppercase tracking-wider">
+                  Making Charge / Vori
+                </span>
+                <span className="text-[11px] text-slate-500 dark:text-zinc-400 font-normal">
+                  মজুরি — প্রতি ভরি (টাকা)
+                </span>
               </label>
-              <input
-                type="number"
-                min="0"
-                value={makingCharge}
-                onChange={e => setMakingCharge(parseFloat(e.target.value) || 0)}
-                className="w-full px-3.5 py-2 rounded-xl bg-slate-50 dark:bg-zinc-800 border border-slate-200 dark:border-zinc-700 text-sm font-semibold text-slate-900 dark:text-zinc-100 outline-none"
-              />
+              <div className="relative">
+                <span className="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 font-bold text-sm">
+                  ৳
+                </span>
+                <input
+                  type="number"
+                  min="0"
+                  value={makingCharge}
+                  onChange={e => setMakingCharge(parseFloat(e.target.value) || 0)}
+                  className="w-full h-11 pl-8 pr-4 rounded-xl bg-slate-50 dark:bg-zinc-800 border border-slate-200 dark:border-zinc-700 text-sm font-semibold text-slate-900 dark:text-zinc-100 outline-none focus:border-blue-600 focus:bg-white dark:focus:bg-zinc-850 transition-colors"
+                />
+              </div>
             </div>
 
-            <div>
-              <label className="block text-xs font-bold text-slate-700 dark:text-zinc-300 mb-1">
-                Government VAT (ভ্যাট %)
+            <div className="flex flex-col">
+              <label className="min-h-[2.5rem] flex flex-col justify-end mb-2">
+                <span className="text-xs font-bold text-slate-800 dark:text-zinc-200 uppercase tracking-wider">
+                  Government VAT
+                </span>
+                <span className="text-[11px] text-slate-500 dark:text-zinc-400 font-normal">
+                  সরকারি ভ্যাট হার (%)
+                </span>
               </label>
-              <input
-                type="number"
-                min="0"
-                value={vatPct}
-                onChange={e => setVatPct(parseFloat(e.target.value) || 0)}
-                className="w-full px-3.5 py-2 rounded-xl bg-slate-50 dark:bg-zinc-800 border border-slate-200 dark:border-zinc-700 text-sm font-semibold text-slate-900 dark:text-zinc-100 outline-none"
-              />
+              <div className="relative">
+                <input
+                  type="number"
+                  min="0"
+                  value={vatPct}
+                  onChange={e => setVatPct(parseFloat(e.target.value) || 0)}
+                  className="w-full h-11 px-3.5 pr-9 rounded-xl bg-slate-50 dark:bg-zinc-800 border border-slate-200 dark:border-zinc-700 text-sm font-semibold text-slate-900 dark:text-zinc-100 outline-none focus:border-blue-600 focus:bg-white dark:focus:bg-zinc-850 transition-colors"
+                />
+                <span className="absolute right-3.5 top-1/2 -translate-y-1/2 text-slate-400 font-bold text-xs">
+                  %
+                </span>
+              </div>
             </div>
           </div>
         </div>
