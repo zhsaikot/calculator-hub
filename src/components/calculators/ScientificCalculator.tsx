@@ -20,6 +20,24 @@ export const ScientificCalculator: React.FC<ScientificCalculatorProps> = ({ onBa
 
   const handleInput = (val: string) => {
     if (['+', '-', '*', '/'].includes(val)) {
+      if (pendingOp && prevVal !== null && !newNum) {
+        const x = parseFloat(display);
+        let res = 0;
+        if (pendingOp === '+') res = prevVal + x;
+        else if (pendingOp === '-') res = prevVal - x;
+        else if (pendingOp === '*') res = prevVal * x;
+        else if (pendingOp === '/') res = x === 0 ? NaN : prevVal / x;
+        else if (pendingOp === 'pow') res = Math.pow(prevVal, x);
+
+        const formatted = isNaN(res) ? 'Error' : String(res);
+        setDisplay(formatted);
+        setPrevVal(isNaN(res) ? null : res);
+        setPendingOp(isNaN(res) ? null : val);
+        setExpr(isNaN(res) ? 'Error' : `${formatted} ${val}`);
+        setNewNum(true);
+        return;
+      }
+
       setPrevVal(parseFloat(display));
       setPendingOp(val);
       setExpr(`${display} ${val}`);

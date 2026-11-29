@@ -17,6 +17,8 @@ export interface BasicCalcState {
   op: BasicOperator | null;
   newNum: boolean;
   expr: string;
+  lastOp?: BasicOperator | null;
+  lastOperand?: string;
 }
 
 export function createInitialBasicState(): BasicCalcState {
@@ -26,7 +28,213 @@ export function createInitialBasicState(): BasicCalcState {
     op: null,
     newNum: true,
     expr: '',
+    lastOp: null,
+    lastOperand: '',
   };
+}
+
+export interface BasicTransitionResult {
+  nextState: BasicCalcState;
+  recordedItem?: {
+    summary: string;
+    result: string;
+  };
+}
+
+export function applyBasicDigit(state: BasicCalcState, val: string): BasicCalcState {
+  if (state.current === 'Error') {
+    return {
+      ...createInitialBasicState(),
+      current: val === '.' ? '0.' : val,
+      newNum: false,
+    };
+  }
+
+  if (state.newNum) {
+    const clearDoneExpr = !state.op && state.expr.endsWith('=');
+    return {
+      ...state,
+      current: val === '.' ? '0.' : val,
+      expr: clearDoneExpr ? '' : state.expr,
+      newNum: false,
+    };
+  }
+
+  if (val === '.' && state.current.includes('.')) {
+    return state;
+  }
+
+  if (state.current === '0' && val !== '.') {
+    return { ...state, current: val };
+  }
+
+  return {
+    ...state,
+    current: state.current.length > 14 ? state.current : state.current + val,
+  };
+}
+
+export function applyBasicOperator(
+  state: BasicCalcState,
+  nextOp: BasicOperator
+): BasicTransitionResult {
+  if (state.op && !state.newNum && state.prev !== '') {
+    const prevVal = parseFloat(state.prev);
+    const curVal = parseFloat(state.current);
+    const res = executeBasicOperation(prevVal, curVal, state.op);
+    const formatted = isNaN(res) ? 'Error' : String(formatFloat(res));
+    const intermediateExpr = `${state.prev} ${OP_SYMBOL_MAP[state.op]} ${state.current} =`;
+
+    if (formatted === 'Error') {
+      return {
+        nextState: {
+          ...createInitialBasicState(),
+          current: 'Error',
+          expr: intermediateExpr,
+        },
+      };
+    }
+
+    return {
+      nextState: {
+        current: formatted,
+        prev: formatted,
+        op: nextOp,
+        newNum: true,
+        expr: `${formatted} ${OP_SYMBOL_MAP[nextOp]}`,
+        lastOp: null,
+        lastOperand: '',
+      },
+      recordedItem: {
+        summary: intermediateExpr,
+        result: formatted,
+      },
+    };
+  }
+
+  // Switching operator when waiting for second operand
+  if (state.op && state.newNum && state.prev !== '') {
+    return {
+      nextState: {
+        ...state,
+        op: nextOp,
+        expr: `${state.prev} ${OP_SYMBOL_MAP[nextOp]}`,
+      },
+    };
+  }
+
+  const base = state.current === 'Error' ? '0' : state.current;
+  return {
+    nextState: {
+      current: base,
+      prev: base,
+      op: nextOp,
+      newNum: true,
+      expr: `${base} ${OP_SYMBOL_MAP[nextOp]}`,
+      lastOp: null,
+      lastOperand: '',
+    },
+  };
+}
+
+export function applyBasicAction(
+  state: BasicCalcState,
+  action: 'AC' | '+/-' | '%' | '=' | 'BACKSPACE'
+): BasicTransitionResult {
+  if (action === 'AC') {
+    return { nextState: createInitialBasicState() };
+  }
+
+  if (action === 'BACKSPACE') {
+    if (state.current === 'Error') {
+      return { nextState: { ...state, current: '0', newNum: true } };
+    }
+    const trimmed =
+      state.current.length > 1 && !(state.current.length === 2 && state.current.startsWith('-'))
+        ? state.current.slice(0, -1)
+        : '0';
+    return {
+      nextState: {
+        ...state,
+        current: trimmed,
+        newNum: trimmed === '0',
+      },
+    };
+  }
+
+  const curVal = parseFloat(state.current);
+
+  if (action === '+/-') {
+    if (state.current === 'Error' || isNaN(curVal)) return { nextState: state };
+    return {
+      nextState: {
+        ...state,
+        current: String(formatFloat(-curVal)),
+      },
+    };
+  }
+
+  if (action === '%') {
+    if (state.current === 'Error' || isNaN(curVal)) return { nextState: state };
+    return {
+      nextState: {
+        ...state,
+        current: String(formatFloat(curVal / 100)),
+        newNum: false,
+      },
+    };
+  }
+
+  // '=' action
+  if (state.op && state.prev !== '') {
+    const prevVal = parseFloat(state.prev);
+    const res = executeBasicOperation(prevVal, curVal, state.op);
+    const fullExpr = `${state.prev} ${OP_SYMBOL_MAP[state.op]} ${state.current} =`;
+    const formatted = isNaN(res) ? 'Error' : String(formatFloat(res));
+
+    return {
+      nextState: {
+        current: formatted,
+        prev: '',
+        op: null,
+        newNum: true,
+        expr: fullExpr,
+        lastOp: formatted === 'Error' ? null : state.op,
+        lastOperand: formatted === 'Error' ? '' : state.current,
+      },
+      recordedItem:
+        formatted !== 'Error'
+          ? { summary: fullExpr, result: formatted }
+          : undefined,
+    };
+  }
+
+  // Repeat '=' on last operator & operand (e.g. 55 + 66 = 121 -> = 187 -> = 253)
+  if (!state.op && state.lastOp && state.lastOperand && state.current !== 'Error') {
+    const baseVal = parseFloat(state.current);
+    const opVal = parseFloat(state.lastOperand);
+    if (isFinite(baseVal) && isFinite(opVal)) {
+      const res = executeBasicOperation(baseVal, opVal, state.lastOp);
+      const fullExpr = `${state.current} ${OP_SYMBOL_MAP[state.lastOp]} ${state.lastOperand} =`;
+      const formatted = isNaN(res) ? 'Error' : String(formatFloat(res));
+      return {
+        nextState: {
+          ...state,
+          current: formatted,
+          prev: '',
+          op: null,
+          newNum: true,
+          expr: fullExpr,
+        },
+        recordedItem:
+          formatted !== 'Error'
+            ? { summary: fullExpr, result: formatted }
+            : undefined,
+      };
+    }
+  }
+
+  return { nextState: state };
 }
 
 export function executeBasicOperation(a: number, b: number, op: BasicOperator): number {

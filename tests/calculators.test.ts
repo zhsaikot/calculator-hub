@@ -5,6 +5,10 @@ import {
   parseBinaryExpression,
   evaluateExpressionString,
   recalculateChainedBasicHistory,
+  createInitialBasicState,
+  applyBasicDigit,
+  applyBasicOperator,
+  applyBasicAction,
 } from '../src/lib/calculators/basic';
 import { CalculationHistoryItem } from '../src/lib/calculators/types';
 import { calculateSciFunction } from '../src/lib/calculators/scientific';
@@ -118,6 +122,74 @@ describe('Basic Calculator Engine', () => {
     expect(updated[1].result).toBe('25');
     expect(updated[0].summary).toBe('50 × 2 =');
     expect(updated[0].result).toBe('100');
+  });
+
+  it('supports continuous calculations after equals (55 + 66 = 121 -> + 40 = 161)', () => {
+    let s = createInitialBasicState();
+    s = applyBasicDigit(s, '5');
+    s = applyBasicDigit(s, '5');
+    s = applyBasicOperator(s, '+').nextState;
+    s = applyBasicDigit(s, '6');
+    s = applyBasicDigit(s, '6');
+    const eq1 = applyBasicAction(s, '=');
+    s = eq1.nextState;
+
+    expect(s.current).toBe('121');
+    expect(s.expr).toBe('55 + 66 =');
+    expect(eq1.recordedItem).toEqual({ summary: '55 + 66 =', result: '121' });
+
+    // Continue adding 40 to 121
+    const op2 = applyBasicOperator(s, '+');
+    s = op2.nextState;
+    expect(s.prev).toBe('121');
+    expect(s.expr).toBe('121 +');
+
+    s = applyBasicDigit(s, '4');
+    s = applyBasicDigit(s, '0');
+    const eq2 = applyBasicAction(s, '=');
+    s = eq2.nextState;
+    expect(s.current).toBe('161');
+    expect(eq2.recordedItem).toEqual({ summary: '121 + 40 =', result: '161' });
+  });
+
+  it('chains multiple operators cleanly without pressing equals (55 + 66 + 10 = 131)', () => {
+    let s = createInitialBasicState();
+    s = applyBasicDigit(s, '5');
+    s = applyBasicDigit(s, '5');
+    s = applyBasicOperator(s, '+').nextState;
+    s = applyBasicDigit(s, '6');
+    s = applyBasicDigit(s, '6');
+
+    const chainOp = applyBasicOperator(s, '+');
+    s = chainOp.nextState;
+    expect(s.current).toBe('121');
+    expect(s.prev).toBe('121');
+    expect(s.expr).toBe('121 +');
+    expect(chainOp.recordedItem).toEqual({ summary: '55 + 66 =', result: '121' });
+
+    s = applyBasicDigit(s, '1');
+    s = applyBasicDigit(s, '0');
+    const finalEq = applyBasicAction(s, '=');
+    expect(finalEq.nextState.current).toBe('131');
+    expect(finalEq.recordedItem).toEqual({ summary: '121 + 10 =', result: '131' });
+  });
+
+  it('repeats last operation when pressing equals repeatedly (55 + 66 = 121 -> 187 -> 253)', () => {
+    let s = createInitialBasicState();
+    s = applyBasicDigit(s, '5');
+    s = applyBasicDigit(s, '5');
+    s = applyBasicOperator(s, '+').nextState;
+    s = applyBasicDigit(s, '6');
+    s = applyBasicDigit(s, '6');
+    s = applyBasicAction(s, '=').nextState;
+    expect(s.current).toBe('121');
+
+    const repeat1 = applyBasicAction(s, '=');
+    expect(repeat1.nextState.current).toBe('187');
+    expect(repeat1.recordedItem).toEqual({ summary: '121 + 66 =', result: '187' });
+
+    const repeat2 = applyBasicAction(repeat1.nextState, '=');
+    expect(repeat2.nextState.current).toBe('253');
   });
 });
 
