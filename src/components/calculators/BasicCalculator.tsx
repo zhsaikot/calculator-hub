@@ -83,9 +83,20 @@ export const BasicCalculator: React.FC<BasicCalculatorProps> = ({ onBack, onShar
     }
   };
 
-  // Keyboard support
+  // Keyboard support (ignore when typing inside inputs/selects such as history editor)
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
+      const target = e.target as HTMLElement | null;
+      if (
+        target &&
+        (target.tagName === 'INPUT' ||
+          target.tagName === 'TEXTAREA' ||
+          target.tagName === 'SELECT' ||
+          target.isContentEditable)
+      ) {
+        return;
+      }
+
       if ('0123456789.'.includes(e.key)) handleDigit(e.key);
       else if (['+', '-', '*', '/'].includes(e.key)) handleOperator(e.key as BasicOperator);
       else if (e.key === 'Enter' || e.key === '=') handleAction('=');
@@ -152,6 +163,11 @@ export const BasicCalculator: React.FC<BasicCalculatorProps> = ({ onBack, onShar
             calculatorTitle="Basic Calculator"
             onSelectResult={val => {
               setCurrent(val);
+              setNewNum(true);
+            }}
+            onHistoryEdited={(latestSummary, latestResult) => {
+              setExpr(latestSummary);
+              setCurrent(latestResult);
               setNewNum(true);
             }}
           />

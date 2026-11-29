@@ -1,5 +1,6 @@
 import React, { createContext, useContext, useEffect, useState } from 'react';
 import { CalculationHistoryItem } from '../lib/calculators/types';
+import { recalculateChainedBasicHistory } from '../lib/calculators/basic';
 
 interface HistoryContextType {
   history: CalculationHistoryItem[];
@@ -45,9 +46,22 @@ export const HistoryProvider: React.FC<{ children: React.ReactNode }> = ({ child
   };
 
   const updateHistoryItem = (id: string, updates: Partial<CalculationHistoryItem>) => {
-    setHistory(prev =>
-      prev.map(item => (item.id === id ? { ...item, ...updates } : item))
-    );
+    setHistory(prev => {
+      const target = prev.find(item => item.id === id);
+      if (!target) return prev;
+
+      if (target.calculatorId === 'basic' && updates.summary !== undefined) {
+        return recalculateChainedBasicHistory(
+          prev,
+          id,
+          updates.summary,
+          updates.result,
+          updates.note
+        );
+      }
+
+      return prev.map(item => (item.id === id ? { ...item, ...updates } : item));
+    });
   };
 
   return (

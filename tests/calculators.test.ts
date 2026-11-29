@@ -1,5 +1,12 @@
 import { describe, it, expect } from 'vitest';
-import { executeBasicOperation, formatFloat } from '../src/lib/calculators/basic';
+import {
+  executeBasicOperation,
+  formatFloat,
+  parseBinaryExpression,
+  evaluateExpressionString,
+  recalculateChainedBasicHistory,
+} from '../src/lib/calculators/basic';
+import { CalculationHistoryItem } from '../src/lib/calculators/types';
 import { calculateSciFunction } from '../src/lib/calculators/scientific';
 import { calculateAge } from '../src/lib/calculators/age';
 import { calculateBMI } from '../src/lib/calculators/bmi';
@@ -25,6 +32,92 @@ describe('Basic Calculator Engine', () => {
 
   it('avoids float precision errors (0.1 + 0.2)', () => {
     expect(formatFloat(0.1 + 0.2)).toBe(0.3);
+  });
+
+  it('parses and safely evaluates edited basic expressions', () => {
+    const parsed = parseBinaryExpression('840 + 60 =');
+    expect(parsed).toEqual({
+      left: 840,
+      right: 60,
+      op: '+',
+      opSymbol: '+',
+      hasTrailingEquals: true,
+    });
+
+    expect(evaluateExpressionString('840 + 60 =')).toBe(900);
+    expect(evaluateExpressionString('1,200 × 2 =')).toBe(2400);
+    expect(evaluateExpressionString('500 ÷ 4')).toBe(125);
+    expect(evaluateExpressionString('(100 + 50) * 2')).toBe(300);
+  });
+
+  it('recalculates edited history item and cascades to chained calculations', () => {
+    // Newest-first order: [0] -> 906 + 33 = 939, [1] -> 846 + 60 = 906, [2] -> 785 + 61 = 846
+    const history: CalculationHistoryItem[] = [
+      {
+        id: 'h3',
+        calculatorId: 'basic',
+        calculatorTitle: 'Basic Calculator',
+        summary: '906 + 33 =',
+        result: '939',
+        timestamp: 3000,
+      },
+      {
+        id: 'h2',
+        calculatorId: 'basic',
+        calculatorTitle: 'Basic Calculator',
+        summary: '846 + 60 =',
+        result: '906',
+        timestamp: 2000,
+      },
+      {
+        id: 'h1',
+        calculatorId: 'basic',
+        calculatorTitle: 'Basic Calculator',
+        summary: '785 + 61 =',
+        result: '846',
+        timestamp: 1000,
+      },
+    ];
+
+    // Edit oldest item h1: 785 + 61 -> 785 + 55 (= 840)
+    const updated = recalculateChainedBasicHistory(history, 'h1', '785 + 55 =');
+
+    expect(updated[2].summary).toBe('785 + 55 =');
+    expect(updated[2].result).toBe('840');
+
+    // Chained h2 updates: 840 + 60 = 900
+    expect(updated[1].summary).toBe('840 + 60 =');
+    expect(updated[1].result).toBe('900');
+
+    // Chained h3 cascades: 900 + 33 = 933
+    expect(updated[0].summary).toBe('900 + 33 =');
+    expect(updated[0].result).toBe('933');
+  });
+
+  it('stops cascade if a newer history item is unrelated', () => {
+    const history: CalculationHistoryItem[] = [
+      {
+        id: 'h2',
+        calculatorId: 'basic',
+        calculatorTitle: 'Basic Calculator',
+        summary: '50 × 2 =',
+        result: '100',
+        timestamp: 2000,
+      },
+      {
+        id: 'h1',
+        calculatorId: 'basic',
+        calculatorTitle: 'Basic Calculator',
+        summary: '10 + 10 =',
+        result: '20',
+        timestamp: 1000,
+      },
+    ];
+
+    const updated = recalculateChainedBasicHistory(history, 'h1', '10 + 15 =');
+    expect(updated[1].result).toBe('25');
+    expect(updated[0].summary).toBe('50 × 2 =');
+    expect(updated[0].result).toBe('100');
   });
 });
 
