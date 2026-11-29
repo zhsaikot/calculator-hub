@@ -209,7 +209,7 @@ export const BdLandCalculator: React.FC<BdLandCalculatorProps> = ({ onBack, onSh
                 <div className="mt-1 font-display font-extrabold text-2xl sm:text-3xl text-slate-900 dark:text-zinc-100">
                   {boundaryResult.units.shotok}
                 </div>
-                <span className="text-[10px] text-slate-500">১ শতক = ৪৩৫.৬ বর্গফুট</span>
+                <span className="text-xs text-slate-500 dark:text-zinc-400">১ শতক = ৪৩৫.৬ বর্গফুট</span>
               </div>
 
               <div className="p-4 rounded-2xl bg-white dark:bg-zinc-900 border border-slate-200 dark:border-zinc-800">
@@ -219,7 +219,7 @@ export const BdLandCalculator: React.FC<BdLandCalculatorProps> = ({ onBack, onSh
                 <div className="mt-1 font-display font-extrabold text-2xl text-slate-900 dark:text-zinc-100">
                   {boundaryResult.units.katha}
                 </div>
-                <span className="text-[10px] text-slate-500">১ কাঠা = ৭২০ বর্গফুট</span>
+                <span className="text-xs text-slate-500 dark:text-zinc-400">১ কাঠা = ৭২০ বর্গফুট</span>
               </div>
 
               <div className="p-4 rounded-2xl bg-white dark:bg-zinc-900 border border-slate-200 dark:border-zinc-800">
@@ -229,7 +229,7 @@ export const BdLandCalculator: React.FC<BdLandCalculatorProps> = ({ onBack, onSh
                 <div className="mt-1 font-display font-extrabold text-2xl text-slate-900 dark:text-zinc-100">
                   {boundaryResult.units.bigha}
                 </div>
-                <span className="text-[10px] text-slate-500">১ বিঘা = ২০ কাঠা</span>
+                <span className="text-xs text-slate-500 dark:text-zinc-400">১ বিঘা = ২০ কাঠা</span>
               </div>
 
               <div className="p-4 rounded-2xl bg-white dark:bg-zinc-900 border border-slate-200 dark:border-zinc-800">
@@ -239,7 +239,7 @@ export const BdLandCalculator: React.FC<BdLandCalculatorProps> = ({ onBack, onSh
                 <div className="mt-1 font-display font-extrabold text-2xl text-slate-900 dark:text-zinc-100">
                   {boundaryResult.sqFeet.toLocaleString()}
                 </div>
-                <span className="text-[10px] text-slate-500">
+                <span className="text-xs text-slate-500 dark:text-zinc-400">
                   {boundaryResult.units.sqMeters} বর্গমিটার
                 </span>
               </div>

@@ -1,5 +1,6 @@
 import React from 'react';
 import { useTheme } from '../../context/ThemeContext';
+import { useHistory } from '../../context/HistoryContext';
 import { Calculator, Sun, Moon, Search, History, Menu } from 'lucide-react';
 
 interface HeaderProps {
@@ -18,9 +19,10 @@ export const Header: React.FC<HeaderProps> = ({
   isSidebarCollapsed = false,
 }) => {
   const { theme, toggleTheme } = useTheme();
+  const { history } = useHistory();
 
   return (
-    <header className="sticky top-0 z-40 w-full bg-white/95 dark:bg-zinc-950/90 backdrop-blur border-b border-slate-200 dark:border-zinc-800 transition-colors">
+    <header className="sticky top-0 z-40 w-full bg-white/95 dark:bg-zinc-950/90 backdrop-blur-md border-b border-slate-200 dark:border-zinc-800 transition-colors">
       <div className="w-full h-14 sm:h-16 flex items-center justify-between">
         {/* Left: Brand Logo (Aligned pixel-perfectly with Sidebar) */}
         <div
@@ -31,7 +33,7 @@ export const Header: React.FC<HeaderProps> = ({
           {/* Mobile Menu Button */}
           <button
             onClick={onToggleMobileMenu}
-            className="lg:hidden p-2 -ml-1 mr-1 rounded-lg text-slate-600 dark:text-zinc-400 hover:text-slate-900 dark:hover:text-zinc-100 hover:bg-slate-100 dark:hover:bg-zinc-800 transition-colors"
+            className="lg:hidden p-2 -ml-1 mr-1 rounded-lg text-slate-600 dark:text-zinc-400 hover:text-slate-900 dark:hover:text-zinc-100 hover:bg-slate-100 dark:hover:bg-zinc-800 active:scale-95 transition-all"
             aria-label="Open menu"
           >
             <Menu className="w-5 h-5" />
@@ -40,14 +42,14 @@ export const Header: React.FC<HeaderProps> = ({
           {/* Logo Button */}
           <button
             onClick={onNavigateHome}
-            className={`flex items-center gap-2.5 font-display text-lg font-bold tracking-tight text-slate-900 dark:text-zinc-100 focus:outline-none transition-colors ${
+            className={`group flex items-center gap-2.5 font-display text-lg font-bold tracking-tight text-slate-900 dark:text-zinc-100 focus:outline-none transition-all active:scale-95 ${
               isSidebarCollapsed
                 ? 'lg:mx-auto'
-                : 'px-3 py-1.5 rounded-xl hover:bg-slate-100/60 dark:hover:bg-zinc-850/60'
+                : 'px-3 py-1.5 rounded-xl hover:bg-slate-100/70 dark:hover:bg-zinc-850/70'
             }`}
             title="CalcHub Home"
           >
-            <div className="w-8 h-8 rounded-lg bg-blue-600 flex items-center justify-center text-white shadow-sm flex-shrink-0">
+            <div className="w-8 h-8 rounded-lg bg-blue-600 flex items-center justify-center text-white shadow-sm shadow-blue-600/25 flex-shrink-0 group-hover:scale-105 group-hover:rotate-6 transition-transform duration-200">
               <Calculator className="w-4 h-4" />
             </div>
             <span className={`${isSidebarCollapsed ? 'lg:hidden' : ''} truncate`}>
@@ -61,11 +63,11 @@ export const Header: React.FC<HeaderProps> = ({
           {/* Center: Search Bar (Desktop) */}
           <button
             onClick={onOpenSearch}
-            className="hidden sm:flex items-center gap-3 px-3.5 py-1.5 rounded-lg bg-slate-100 dark:bg-zinc-900 border border-slate-200 dark:border-zinc-800 text-slate-500 dark:text-zinc-400 hover:text-slate-900 dark:hover:text-zinc-200 transition-all w-64 text-xs"
+            className="group hidden sm:flex items-center gap-3 px-3.5 py-1.5 rounded-xl bg-slate-100/90 dark:bg-zinc-900 border border-slate-200 dark:border-zinc-800 text-slate-500 dark:text-zinc-400 hover:text-slate-900 dark:hover:text-zinc-200 hover:border-blue-400/60 dark:hover:border-blue-600/50 hover:bg-white dark:hover:bg-zinc-850 hover:shadow-xs active:scale-[0.98] transition-all w-64 text-xs"
           >
-            <Search className="w-3.5 h-3.5 text-slate-400 dark:text-zinc-400" />
+            <Search className="w-3.5 h-3.5 text-slate-400 dark:text-zinc-400 group-hover:text-blue-500 transition-colors" />
             <span className="flex-1 text-left">Search calculators...</span>
-            <kbd className="px-1.5 py-0.5 text-[10px] rounded bg-slate-200 dark:bg-zinc-800 font-mono text-slate-500 dark:text-zinc-400">
+            <kbd className="px-1.5 py-0.5 text-[10px] rounded bg-white dark:bg-zinc-800 border border-slate-200/80 dark:border-zinc-700 font-mono text-slate-500 dark:text-zinc-400 group-hover:border-blue-300 dark:group-hover:border-blue-800 transition-colors">
               Ctrl+K
             </kbd>
           </button>
@@ -74,7 +76,7 @@ export const Header: React.FC<HeaderProps> = ({
           <div className="flex items-center gap-1.5 sm:gap-2 ml-auto">
             <button
               onClick={onOpenSearch}
-              className="sm:hidden p-2 rounded-lg text-slate-600 dark:text-zinc-400 hover:text-slate-900 dark:hover:text-zinc-100 hover:bg-slate-100 dark:hover:bg-zinc-800 transition-colors"
+              className="sm:hidden p-2 rounded-lg text-slate-600 dark:text-zinc-400 hover:text-slate-900 dark:hover:text-zinc-100 hover:bg-slate-100 dark:hover:bg-zinc-800 active:scale-95 transition-all"
               title="Search"
             >
               <Search className="w-4 h-4" />
@@ -82,20 +84,29 @@ export const Header: React.FC<HeaderProps> = ({
 
             <button
               onClick={onOpenHistory}
-              className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-medium text-slate-700 dark:text-zinc-300 hover:bg-slate-100 dark:hover:bg-zinc-800 transition-colors"
+              className="group flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl text-xs font-medium text-slate-700 dark:text-zinc-300 hover:bg-slate-100 dark:hover:bg-zinc-800 active:scale-95 transition-all"
               title="History"
             >
-              <History className="w-4 h-4 text-slate-500 dark:text-zinc-400" />
+              <History className="w-4 h-4 text-slate-500 dark:text-zinc-400 group-hover:-rotate-12 group-hover:text-blue-600 dark:group-hover:text-blue-400 transition-transform" />
               <span className="hidden md:inline">History</span>
+              {history.length > 0 && (
+                <span className="px-1.5 py-0.2 text-[10px] font-bold rounded-full bg-blue-50 dark:bg-blue-950/60 text-blue-600 dark:text-blue-400 border border-blue-200/70 dark:border-blue-900/50 tabular-nums">
+                  {history.length}
+                </span>
+              )}
             </button>
 
             <button
               onClick={toggleTheme}
-              className="p-2 rounded-lg text-slate-600 dark:text-zinc-400 hover:text-slate-900 dark:hover:text-zinc-100 hover:bg-slate-100 dark:hover:bg-zinc-800 transition-colors"
+              className="group p-2 rounded-xl text-slate-600 dark:text-zinc-400 hover:text-slate-900 dark:hover:text-zinc-100 hover:bg-slate-100 dark:hover:bg-zinc-800 active:scale-90 transition-all"
               title={`Switch to ${theme === 'dark' ? 'Light' : 'Dark'} mode`}
               aria-label={`Switch to ${theme === 'dark' ? 'Light' : 'Dark'} mode`}
             >
-              {theme === 'dark' ? <Sun className="w-4 h-4 text-amber-400" /> : <Moon className="w-4 h-4 text-blue-600" />}
+              {theme === 'dark' ? (
+                <Sun className="w-4 h-4 text-amber-400 group-hover:rotate-45 transition-transform duration-300" />
+              ) : (
+                <Moon className="w-4 h-4 text-blue-600 group-hover:-rotate-12 transition-transform duration-300" />
+              )}
             </button>
           </div>
         </div>

@@ -17,7 +17,6 @@ import {
   X,
   PanelLeftClose,
   PanelLeftOpen,
-  ChevronDown,
   ChevronRight,
   Globe,
   GraduationCap,
@@ -164,16 +163,16 @@ export const Sidebar: React.FC<SidebarProps> = ({
                   {items.length}
                 </span>
               </span>
-              {isOpen ? (
-                <ChevronDown className="w-3.5 h-3.5 text-slate-400 group-hover:text-slate-700 dark:group-hover:text-zinc-200 transition-transform" />
-              ) : (
-                <ChevronRight className="w-3.5 h-3.5 text-slate-400 group-hover:text-slate-700 dark:group-hover:text-zinc-200 transition-transform" />
-              )}
+              <ChevronRight
+                className={`w-3.5 h-3.5 text-slate-400 group-hover:text-slate-700 dark:group-hover:text-zinc-200 transition-transform duration-200 ${
+                  isOpen ? 'rotate-90 text-blue-500' : ''
+                }`}
+              />
             </button>
 
             {/* Accordion Content */}
             {isOpen && (
-              <div className="space-y-0.5 pt-0.5">
+              <div className="space-y-0.5 pt-0.5 animate-fade-up">
                 {items.map(item => {
                   const Icon = ICON_MAP[item.icon] || Calculator;
                   const isActive = currentId === item.id;
@@ -185,28 +184,31 @@ export const Sidebar: React.FC<SidebarProps> = ({
                         onSelect(item.id);
                         if (isMobileOpen && onCloseMobile) onCloseMobile();
                       }}
-                      className={`w-full flex items-center justify-between px-3 py-2 rounded-xl text-xs font-medium transition-all text-left ${
+                      className={`group w-full flex items-center justify-between px-3 py-2 rounded-xl text-xs font-medium transition-all duration-150 text-left active:scale-[0.98] ${
                         isActive
                           ? 'bg-blue-50 dark:bg-blue-950/50 text-blue-600 dark:text-blue-400 font-semibold border border-blue-200/80 dark:border-blue-900/60 shadow-xs'
-                          : 'text-slate-600 dark:text-zinc-400 hover:text-slate-900 dark:hover:text-zinc-100 hover:bg-slate-100 dark:hover:bg-zinc-900'
+                          : 'text-slate-600 dark:text-zinc-400 hover:text-slate-900 dark:hover:text-zinc-100 hover:bg-slate-100 dark:hover:bg-zinc-900 hover:translate-x-0.5 border border-transparent'
                       }`}
                     >
                       <div className="flex items-center gap-2.5 min-w-0 flex-1 mr-2">
+                        {isActive && (
+                          <span className="w-1 h-4 rounded-full bg-blue-600 dark:bg-blue-400 flex-shrink-0 -ml-1" />
+                        )}
                         <Icon
-                          className={`w-4 h-4 flex-shrink-0 ${
+                          className={`w-4 h-4 flex-shrink-0 transition-transform duration-150 group-hover:scale-110 ${
                             isActive
                               ? 'text-blue-600 dark:text-blue-400'
-                              : 'text-slate-400 dark:text-zinc-500'
+                              : 'text-slate-400 dark:text-zinc-500 group-hover:text-blue-500'
                           }`}
                         />
                         <span className="truncate">{item.title}</span>
                       </div>
                       {item.badge && (
                         <span
-                          className={`text-[9px] px-2 py-0.5 rounded-full font-medium whitespace-nowrap flex-shrink-0 ${
+                          className={`text-[9px] px-2 py-0.5 rounded-full font-medium whitespace-nowrap flex-shrink-0 transition-colors ${
                             isActive
                               ? 'bg-blue-600 text-white'
-                              : 'bg-slate-100 dark:bg-zinc-800 text-slate-600 dark:text-zinc-400 border border-slate-200 dark:border-zinc-700'
+                              : 'bg-slate-100 dark:bg-zinc-800 text-slate-600 dark:text-zinc-400 border border-slate-200 dark:border-zinc-700 group-hover:border-blue-300 dark:group-hover:border-blue-800'
                           }`}
                         >
                           {item.badge}

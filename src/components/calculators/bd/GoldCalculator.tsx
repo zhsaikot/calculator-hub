@@ -412,7 +412,7 @@ export const GoldCalculator: React.FC<GoldCalculatorProps> = ({ onBack, onShare 
                   <span className="text-xs font-bold text-slate-800 dark:text-zinc-200 uppercase tracking-wider">
                     Vori (ভরি)
                   </span>
-                  <span className="text-[10px] sm:text-[11px] text-slate-500 dark:text-zinc-400 font-normal truncate">
+                  <span className="text-[11px] sm:text-xs text-slate-500 dark:text-zinc-400 font-normal truncate">
                     ১ ভরি = ১৬ আনা
                   </span>
                 </label>
@@ -430,7 +430,7 @@ export const GoldCalculator: React.FC<GoldCalculatorProps> = ({ onBack, onShare 
                   <span className="text-xs font-bold text-slate-800 dark:text-zinc-200 uppercase tracking-wider">
                     Ana (আনা)
                   </span>
-                  <span className="text-[10px] sm:text-[11px] text-slate-500 dark:text-zinc-400 font-normal truncate">
+                  <span className="text-[11px] sm:text-xs text-slate-500 dark:text-zinc-400 font-normal truncate">
                     ১/১৬ ভরি (০–১৫)
                   </span>
                 </label>
@@ -449,7 +449,7 @@ export const GoldCalculator: React.FC<GoldCalculatorProps> = ({ onBack, onShare 
                   <span className="text-xs font-bold text-slate-800 dark:text-zinc-200 uppercase tracking-wider">
                     Roti (রতি)
                   </span>
-                  <span className="text-[10px] sm:text-[11px] text-slate-500 dark:text-zinc-400 font-normal truncate">
+                  <span className="text-[11px] sm:text-xs text-slate-500 dark:text-zinc-400 font-normal truncate">
                     ১/৬ আনা (০–৫)
                   </span>
                 </label>

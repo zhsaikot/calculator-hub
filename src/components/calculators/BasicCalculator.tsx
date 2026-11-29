@@ -189,7 +189,12 @@ export const BasicCalculator: React.FC<BasicCalculatorProps> = ({ onBack, onShar
               <div className="text-xs text-slate-400 font-mono truncate">{calcState.expr}</div>
             </div>
 
-            <div className="text-3xl font-display font-extrabold tracking-tight text-slate-900 dark:text-zinc-100 overflow-x-auto tabular-nums mt-1">
+            <div
+              key={calcState.expr.endsWith('=') ? `res-${calcState.expr}-${calcState.current}` : 'live'}
+              className={`text-3xl font-display font-extrabold tracking-tight text-slate-900 dark:text-zinc-100 overflow-x-auto tabular-nums mt-1 ${
+                calcState.expr.endsWith('=') && calcState.newNum ? 'animate-pop-in' : ''
+              }`}
+            >
               {calcState.current}
             </div>
           </div>
