@@ -4,10 +4,13 @@ on:
   push:
     branches:
       - main
+  schedule:
+    # Automatically refresh official BAJUS Gold & Silver rates every 6 hours
+    - cron: '0 */6 * * *'
   workflow_dispatch:
 
 permissions:
-  contents: read
+  contents: write
   pages: write
   id-token: write
 
@@ -28,6 +31,9 @@ jobs:
           node-version: 20
           cache: 'npm'
 
+      - name: Sync latest BAJUS Bangladesh Gold & Silver rates
+        run: node scripts/update-bd-metal-prices.mjs || echo "BAJUS fetch failed; falling back to existing JSON"
+
       - name: Install dependencies
         run: npm ci
 
@@ -36,6 +42,17 @@ jobs:
 
       - name: Build production bundle
         run: npm run build
+
+      - name: Commit updated metal rates if changed
+        if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          if ! git diff --quiet public/data/bd-metal-prices.json docs/; then
+            git add public/data/bd-metal-prices.json docs/
+            git commit -m "chore(rates): sync official BAJUS gold and silver market prices [skip ci]"
+            git push
+          fi
 
       - name: Upload GitHub Pages artifact
         uses: actions/upload-pages-artifact@v3

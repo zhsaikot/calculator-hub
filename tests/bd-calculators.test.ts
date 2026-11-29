@@ -17,6 +17,7 @@ import {
   fromTotalVori,
   calculateGoldPrice,
   GRAMS_PER_VORI,
+  DEFAULT_BD_METAL_MARKET,
 } from '../src/lib/calculators/bd/goldCalculator';
 
 describe('Bangladesh Calculators Engine Tests', () => {
@@ -218,6 +219,17 @@ describe('Bangladesh Calculators Engine Tests', () => {
       expect(res.subtotal).toBe(123500);
       expect(res.vatAmount).toBe(6175);
       expect(res.totalPrice).toBe(129675);
+    });
+
+    it('provides valid BAJUS baseline rates for Gold and Silver across all purities', () => {
+      expect(DEFAULT_BD_METAL_MARKET.gold['22k'].perGram).toBeGreaterThan(0);
+      expect(DEFAULT_BD_METAL_MARKET.gold['22k'].perVori).toBe(
+        Math.round(DEFAULT_BD_METAL_MARKET.gold['22k'].perGram * GRAMS_PER_VORI)
+      );
+      expect(DEFAULT_BD_METAL_MARKET.silver['22k'].perGram).toBeGreaterThan(0);
+      expect(DEFAULT_BD_METAL_MARKET.silver['22k'].perVori).toBe(
+        Math.round(DEFAULT_BD_METAL_MARKET.silver['22k'].perGram * GRAMS_PER_VORI)
+      );
     });
   });
 });

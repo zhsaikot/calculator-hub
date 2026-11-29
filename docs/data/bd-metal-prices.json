@@ -1,0 +1,82 @@
+{
+  "source": "BAJUS Official",
+  "sourceUrl": "https://www.bajus.org/gold-price",
+  "effectiveDate": "28-Nov-2026",
+  "updatedAt": "2026-11-29T05:47:48.779Z",
+  "gold": {
+    "22k": {
+      "id": "22k",
+      "label": "22K Gold",
+      "banglaLabel": "২২ ক্যারেট স্বর্ণ",
+      "purityDesc": "91.6% pure",
+      "purityRatio": 0.916,
+      "perGram": 17280,
+      "perVori": 201554
+    },
+    "21k": {
+      "id": "21k",
+      "label": "21K Gold",
+      "banglaLabel": "২১ ক্যারেট স্বর্ণ",
+      "purityDesc": "87.5% pure",
+      "purityRatio": 0.875,
+      "perGram": 16505,
+      "perVori": 192514
+    },
+    "18k": {
+      "id": "18k",
+      "label": "18K Gold",
+      "banglaLabel": "১৮ ক্যারেট স্বর্ণ",
+      "purityDesc": "75.0% pure",
+      "purityRatio": 0.75,
+      "perGram": 14175,
+      "perVori": 165337
+    },
+    "traditional": {
+      "id": "traditional",
+      "label": "Traditional",
+      "banglaLabel": "সনাতন পদ্ধতি",
+      "purityDesc": "Old/Traditional",
+      "purityRatio": 0.6,
+      "perGram": 11555,
+      "perVori": 134778
+    }
+  },
+  "silver": {
+    "22k": {
+      "id": "22k",
+      "label": "22K Silver",
+      "banglaLabel": "২২ ক্যারেট রুপা",
+      "purityDesc": "91.6% pure",
+      "purityRatio": 0.916,
+      "perGram": 260,
+      "perVori": 3033
+    },
+    "21k": {
+      "id": "21k",
+      "label": "21K Silver",
+      "banglaLabel": "২১ ক্যারেট রুপা",
+      "purityDesc": "87.5% pure",
+      "purityRatio": 0.875,
+      "perGram": 250,
+      "perVori": 2916
+    },
+    "18k": {
+      "id": "18k",
+      "label": "18K Silver",
+      "banglaLabel": "১৮ ক্যারেট রুপা",
+      "purityDesc": "75.0% pure",
+      "purityRatio": 0.75,
+      "perGram": 215,
+      "perVori": 2508
+    },
+    "traditional": {
+      "id": "traditional",
+      "label": "Traditional",
+      "banglaLabel": "সনাতন পদ্ধতি",
+      "purityDesc": "Old/Traditional",
+      "purityRatio": 0.6,
+      "perGram": 165,
+      "perVori": 1925
+    }
+  }
+}
