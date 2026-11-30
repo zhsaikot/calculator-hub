@@ -7,6 +7,7 @@ import {
   CompoundingFrequency,
 } from '../../lib/calculators/compoundInterest';
 import { useHistory } from '../../context/HistoryContext';
+import { useCurrency } from '../../context/CurrencyContext';
 import { Table } from 'lucide-react';
 
 interface CompoundInterestCalculatorProps {
@@ -29,6 +30,7 @@ export const CompoundInterestCalculator: React.FC<CompoundInterestCalculatorProp
   initialFrequency = 'monthly',
 }) => {
   const { addHistory } = useHistory();
+  const { currency } = useCurrency();
   const [principal, setPrincipal] = useState<number | ''>(initialPrincipal);
   const [rate, setRate] = useState<number | ''>(initialRate);
   const [years, setYears] = useState<number | ''>(initialYears);
@@ -61,8 +63,8 @@ export const CompoundInterestCalculator: React.FC<CompoundInterestCalculatorProp
       addHistory({
         calculatorId: 'compound-interest',
         calculatorTitle: 'Compound Interest',
-        summary: `$${principal} @ ${rate}%, +$${deposit}/mo for ${years} yrs`,
-        result: `Final Balance: $${result.finalBalance.toLocaleString()} (Interest: $${result.totalInterest.toLocaleString()})`,
+        summary: `${currency.symbol}${principal} @ ${rate}%, +${currency.symbol}${deposit}/mo for ${years} yrs`,
+        result: `Final Balance: ${currency.symbol}${result.finalBalance.toLocaleString()} (Interest: ${currency.symbol}${result.totalInterest.toLocaleString()})`,
       });
     }
   };
@@ -78,7 +80,7 @@ export const CompoundInterestCalculator: React.FC<CompoundInterestCalculatorProp
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 mb-6">
         <div>
           <label className="block text-xs font-bold text-slate-600 dark:text-zinc-400 mb-2 uppercase tracking-wider">
-            Initial Principal ($)
+            Initial Principal ({currency.symbol})
           </label>
           <input
             type="number"
@@ -122,7 +124,7 @@ export const CompoundInterestCalculator: React.FC<CompoundInterestCalculatorProp
 
         <div>
           <label className="block text-xs font-bold text-slate-600 dark:text-zinc-400 mb-2 uppercase tracking-wider">
-            Monthly Contribution ($)
+            Monthly Contribution ({currency.symbol})
           </label>
           <input
             type="number"
@@ -166,21 +168,21 @@ export const CompoundInterestCalculator: React.FC<CompoundInterestCalculatorProp
             </div>
 
             <div className="text-2xl sm:text-3xl md:text-4xl font-display font-bold text-slate-900 dark:text-zinc-100">
-              ${result.finalBalance.toLocaleString()}
+              {currency.symbol}{result.finalBalance.toLocaleString()}
             </div>
 
             <div className="grid grid-cols-2 sm:grid-cols-3 gap-2.5 sm:gap-3 mt-5">
               <div className="p-3 rounded-lg bg-white dark:bg-zinc-800/50 border border-slate-200 dark:border-zinc-800">
                 <div className="text-[10px] text-zinc-400 uppercase font-medium">Total Deposits</div>
                 <div className="text-xs sm:text-sm font-semibold font-display text-slate-900 dark:text-zinc-100 mt-0.5">
-                  ${result.totalDeposits.toLocaleString()}
+                  {currency.symbol}{result.totalDeposits.toLocaleString()}
                 </div>
               </div>
 
               <div className="p-3 rounded-lg bg-white dark:bg-zinc-800/50 border border-slate-200 dark:border-zinc-800">
                 <div className="text-[10px] text-zinc-400 uppercase font-medium">Total Interest Earned</div>
                 <div className="text-xs sm:text-sm font-semibold font-display text-emerald-400 mt-0.5">
-                  +${result.totalInterest.toLocaleString()}
+                  +{currency.symbol}{result.totalInterest.toLocaleString()}
                 </div>
               </div>
 
@@ -218,10 +220,10 @@ export const CompoundInterestCalculator: React.FC<CompoundInterestCalculatorProp
                     {result.schedule.map(row => (
                       <tr key={row.year} className="hover:bg-slate-50 dark:hover:bg-zinc-850/50">
                         <td className="p-3 font-semibold text-slate-500 dark:text-zinc-400">{row.year}</td>
-                        <td className="p-3 text-slate-700 dark:text-zinc-300">${row.startingBalance.toLocaleString()}</td>
-                        <td className="p-3 text-slate-700 dark:text-zinc-300">${row.deposits.toLocaleString()}</td>
-                        <td className="p-3 text-emerald-600 dark:text-emerald-400 font-medium">+${row.interestEarned.toLocaleString()}</td>
-                        <td className="p-3 font-bold font-mono text-slate-900 dark:text-zinc-100">${row.endingBalance.toLocaleString()}</td>
+                        <td className="p-3 text-slate-700 dark:text-zinc-300">{currency.symbol}{row.startingBalance.toLocaleString()}</td>
+                        <td className="p-3 text-slate-700 dark:text-zinc-300">{currency.symbol}{row.deposits.toLocaleString()}</td>
+                        <td className="p-3 text-emerald-600 dark:text-emerald-400 font-medium">+{currency.symbol}{row.interestEarned.toLocaleString()}</td>
+                        <td className="p-3 font-bold font-mono text-slate-900 dark:text-zinc-100">{currency.symbol}{row.endingBalance.toLocaleString()}</td>
                       </tr>
                     ))}
                   </tbody>

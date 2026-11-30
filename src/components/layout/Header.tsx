@@ -1,7 +1,8 @@
 import React from 'react';
 import { useTheme } from '../../context/ThemeContext';
 import { useHistory } from '../../context/HistoryContext';
-import { Calculator, Sun, Moon, Search, History, Menu } from 'lucide-react';
+import { useCurrency, CurrencyCode } from '../../context/CurrencyContext';
+import { Calculator, Sun, Moon, Search, History, Menu, Coins } from 'lucide-react';
 
 interface HeaderProps {
   onOpenSearch: () => void;
@@ -20,6 +21,7 @@ export const Header: React.FC<HeaderProps> = ({
 }) => {
   const { theme, toggleTheme } = useTheme();
   const { history } = useHistory();
+  const { currency, currencies, setCurrencyCode } = useCurrency();
 
   return (
     <header className="sticky top-0 z-40 w-full bg-white/95 dark:bg-zinc-950/90 backdrop-blur-md border-b border-slate-200 dark:border-zinc-800 transition-colors">
@@ -74,6 +76,24 @@ export const Header: React.FC<HeaderProps> = ({
 
           {/* Right: Actions */}
           <div className="flex items-center gap-1.5 sm:gap-2 ml-auto">
+            {/* Global Currency Selector */}
+            <div className="relative flex items-center">
+              <Coins className="w-3.5 h-3.5 text-blue-600 dark:text-blue-400 absolute left-2.5 pointer-events-none" />
+              <select
+                value={currency.code}
+                onChange={e => setCurrencyCode(e.target.value as CurrencyCode)}
+                aria-label="Global Currency"
+                title="Select global currency for all calculators"
+                className="pl-7 pr-2 py-1.5 rounded-xl bg-slate-100/90 dark:bg-zinc-900 border border-slate-200 dark:border-zinc-800 hover:border-blue-400/60 dark:hover:border-blue-600/50 text-xs font-semibold text-slate-700 dark:text-zinc-200 cursor-pointer outline-none transition-all"
+              >
+                {currencies.map(c => (
+                  <option key={c.code} value={c.code}>
+                    {c.symbol} {c.code}
+                  </option>
+                ))}
+              </select>
+            </div>
+
             <button
               onClick={onOpenSearch}
               className="sm:hidden p-2 rounded-lg text-slate-600 dark:text-zinc-400 hover:text-slate-900 dark:hover:text-zinc-100 hover:bg-slate-100 dark:hover:bg-zinc-800 active:scale-95 transition-all"

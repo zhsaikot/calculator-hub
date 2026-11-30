@@ -3,6 +3,7 @@ import { CalculatorWrapper } from '../common/CalculatorWrapper';
 import { CalculatorSEO } from '../common/CalculatorSEO';
 import { calculateLoan, exportScheduleToCsv, LoanResult } from '../../lib/calculators/loan';
 import { useHistory } from '../../context/HistoryContext';
+import { useCurrency } from '../../context/CurrencyContext';
 import { Download, Table } from 'lucide-react';
 
 interface LoanCalculatorProps {
@@ -21,6 +22,7 @@ export const LoanCalculator: React.FC<LoanCalculatorProps> = ({
   initialTerm = 5,
 }) => {
   const { addHistory } = useHistory();
+  const { currency } = useCurrency();
   const [amount, setAmount] = useState<number | ''>(initialAmount);
   const [rate, setRate] = useState<number | ''>(initialRate);
   const [term, setTerm] = useState<number | ''>(initialTerm);
@@ -58,8 +60,8 @@ export const LoanCalculator: React.FC<LoanCalculatorProps> = ({
       addHistory({
         calculatorId: 'loan-emi',
         calculatorTitle: 'Loan / EMI Calculator',
-        summary: `$${amount} @ ${rate}% for ${term} yrs`,
-        result: `EMI: $${result.monthlyEmi.toLocaleString()}/mo (Total: $${result.totalPayment.toLocaleString()})`,
+        summary: `${currency.symbol}${amount} @ ${rate}% for ${term} yrs`,
+        result: `EMI: ${currency.symbol}${result.monthlyEmi.toLocaleString()}/mo (Total: ${currency.symbol}${result.totalPayment.toLocaleString()})`,
       });
     }
   };
@@ -75,7 +77,7 @@ export const LoanCalculator: React.FC<LoanCalculatorProps> = ({
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-5 mb-6">
         <div>
           <label className="block text-xs font-bold text-slate-600 dark:text-zinc-400 mb-2 uppercase tracking-wider">
-            Loan Principal Amount
+            Loan Principal Amount ({currency.symbol})
           </label>
           <input
             type="number"
@@ -132,28 +134,28 @@ export const LoanCalculator: React.FC<LoanCalculatorProps> = ({
             </div>
 
             <div className="text-2xl sm:text-3xl md:text-4xl font-display font-bold text-slate-900 dark:text-zinc-100">
-              ${result.monthlyEmi.toLocaleString()} <span className="text-xs sm:text-sm font-normal text-zinc-400">/ month</span>
+              {currency.symbol}{result.monthlyEmi.toLocaleString()} <span className="text-xs sm:text-sm font-normal text-zinc-400">/ month</span>
             </div>
 
             <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5 sm:gap-3 mt-5">
               <div className="p-3 rounded-lg bg-white dark:bg-zinc-800/50 border border-slate-200 dark:border-zinc-800">
                 <div className="text-[10px] text-zinc-400 uppercase font-medium">Total Payment</div>
                 <div className="text-xs sm:text-sm font-semibold font-display text-slate-900 dark:text-zinc-100 mt-0.5">
-                  ${result.totalPayment.toLocaleString()}
+                  {currency.symbol}{result.totalPayment.toLocaleString()}
                 </div>
               </div>
 
               <div className="p-3 rounded-lg bg-white dark:bg-zinc-800/50 border border-slate-200 dark:border-zinc-800">
                 <div className="text-[10px] text-zinc-400 uppercase font-medium">Total Interest</div>
                 <div className="text-xs sm:text-sm font-semibold font-display text-rose-400 mt-0.5">
-                  ${result.totalInterest.toLocaleString()}
+                  {currency.symbol}{result.totalInterest.toLocaleString()}
                 </div>
               </div>
 
               <div className="p-3 rounded-lg bg-white dark:bg-zinc-800/50 border border-slate-200 dark:border-zinc-800">
                 <div className="text-[10px] text-zinc-400 uppercase font-medium">Principal Borrowed</div>
                 <div className="text-xs sm:text-sm font-semibold font-display text-slate-900 dark:text-zinc-100 mt-0.5">
-                  ${result.totalPrincipal.toLocaleString()}
+                  {currency.symbol}{result.totalPrincipal.toLocaleString()}
                 </div>
               </div>
 
@@ -202,10 +204,10 @@ export const LoanCalculator: React.FC<LoanCalculatorProps> = ({
                     {result.schedule.map(row => (
                       <tr key={row.month} className="hover:bg-slate-50 dark:hover:bg-zinc-850/50">
                         <td className="p-3 font-semibold text-slate-400">{row.month}</td>
-                        <td className="p-3 font-medium text-slate-900 dark:text-zinc-100">${row.emi.toLocaleString()}</td>
-                        <td className="p-3 text-emerald-600 dark:text-emerald-400 font-medium">${row.principalPayment.toLocaleString()}</td>
-                        <td className="p-3 text-rose-600 dark:text-rose-400 font-medium">${row.interestPayment.toLocaleString()}</td>
-                        <td className="p-3 font-mono text-slate-500 dark:text-zinc-400">${row.remainingBalance.toLocaleString()}</td>
+                        <td className="p-3 font-medium text-slate-900 dark:text-zinc-100">{currency.symbol}{row.emi.toLocaleString()}</td>
+                        <td className="p-3 text-emerald-600 dark:text-emerald-400 font-medium">{currency.symbol}{row.principalPayment.toLocaleString()}</td>
+                        <td className="p-3 text-rose-600 dark:text-rose-400 font-medium">{currency.symbol}{row.interestPayment.toLocaleString()}</td>
+                        <td className="p-3 font-mono text-slate-500 dark:text-zinc-400">{currency.symbol}{row.remainingBalance.toLocaleString()}</td>
                       </tr>
                     ))}
                   </tbody>

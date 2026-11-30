@@ -3,6 +3,7 @@ import { CalculatorWrapper } from '../common/CalculatorWrapper';
 import { CalculatorSEO } from '../common/CalculatorSEO';
 import { calculateDiscount, DiscountResult } from '../../lib/calculators/discount';
 import { useHistory } from '../../context/HistoryContext';
+import { useCurrency } from '../../context/CurrencyContext';
 
 interface DiscountCalculatorProps {
   onBack: () => void;
@@ -20,6 +21,7 @@ export const DiscountCalculator: React.FC<DiscountCalculatorProps> = ({
   initialTax = 7,
 }) => {
   const { addHistory } = useHistory();
+  const { currency } = useCurrency();
   const [price, setPrice] = useState<number | ''>(initialPrice);
   const [discount, setDiscount] = useState<number | ''>(initialDiscount);
   const [tax, setTax] = useState<number | ''>(initialTax);
@@ -43,8 +45,8 @@ export const DiscountCalculator: React.FC<DiscountCalculatorProps> = ({
       addHistory({
         calculatorId: 'discount',
         calculatorTitle: 'Discount Calculator',
-        summary: `$${price} with ${discount}% off`,
-        result: `Final Price: $${result.finalPrice} (Saved: $${result.totalSaved})`,
+        summary: `${currency.symbol}${price} with ${discount}% off`,
+        result: `Final Price: ${currency.symbol}${result.finalPrice} (Saved: ${currency.symbol}${result.totalSaved})`,
       });
     }
   };
@@ -60,7 +62,7 @@ export const DiscountCalculator: React.FC<DiscountCalculatorProps> = ({
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-5 mb-6">
         <div>
           <label className="block text-xs font-bold text-slate-600 dark:text-zinc-400 mb-2 uppercase tracking-wider">
-            Original Price ($)
+            Original Price ({currency.symbol})
           </label>
           <input
             type="number"
@@ -115,28 +117,28 @@ export const DiscountCalculator: React.FC<DiscountCalculatorProps> = ({
           </div>
 
           <div className="text-2xl sm:text-3xl md:text-4xl font-display font-bold text-slate-900 dark:text-zinc-100">
-            ${result.finalPrice}
+            {currency.symbol}{result.finalPrice}
           </div>
 
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5 sm:gap-3 mt-5">
             <div className="p-3 rounded-lg bg-white dark:bg-zinc-800/50 border border-slate-200 dark:border-zinc-800">
               <div className="text-[10px] text-zinc-400 uppercase font-medium">Total Money Saved</div>
               <div className="text-xs sm:text-sm font-semibold font-display text-emerald-400 mt-0.5">
-                ${result.totalSaved}
+                {currency.symbol}{result.totalSaved}
               </div>
             </div>
 
             <div className="p-3 rounded-lg bg-white dark:bg-zinc-800/50 border border-slate-200 dark:border-zinc-800">
               <div className="text-[10px] text-zinc-400 uppercase font-medium">Discounted Price</div>
               <div className="text-xs sm:text-sm font-semibold font-display text-slate-900 dark:text-zinc-100 mt-0.5">
-                ${result.discountedPrice}
+                {currency.symbol}{result.discountedPrice}
               </div>
             </div>
 
             <div className="p-3 rounded-lg bg-white dark:bg-zinc-800/50 border border-slate-200 dark:border-zinc-800">
               <div className="text-[10px] text-zinc-400 uppercase font-medium">Sales Tax</div>
               <div className="text-xs sm:text-sm font-semibold font-display text-amber-400 mt-0.5">
-                ${result.taxAmount}
+                {currency.symbol}{result.taxAmount}
               </div>
             </div>
 

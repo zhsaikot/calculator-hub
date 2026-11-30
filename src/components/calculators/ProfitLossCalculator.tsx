@@ -3,6 +3,7 @@ import { CalculatorWrapper } from '../common/CalculatorWrapper';
 import { CalculatorSEO } from '../common/CalculatorSEO';
 import { calculateProfitLoss, ProfitLossResult } from '../../lib/calculators/profitLoss';
 import { useHistory } from '../../context/HistoryContext';
+import { useCurrency } from '../../context/CurrencyContext';
 
 interface ProfitLossCalculatorProps {
   onBack: () => void;
@@ -22,6 +23,7 @@ export const ProfitLossCalculator: React.FC<ProfitLossCalculatorProps> = ({
   initialOverhead = 200,
 }) => {
   const { addHistory } = useHistory();
+  const { currency } = useCurrency();
   const [costPrice, setCostPrice] = useState<number | ''>(initialCP);
   const [sellingPrice, setSellingPrice] = useState<number | ''>(initialSP);
   const [quantity, setQuantity] = useState<number | ''>(initialQty);
@@ -51,8 +53,8 @@ export const ProfitLossCalculator: React.FC<ProfitLossCalculatorProps> = ({
       addHistory({
         calculatorId: 'profit-loss',
         calculatorTitle: 'Profit & Loss',
-        summary: `CP: ${costPrice}, SP: ${sellingPrice}, Qty: ${quantity}`,
-        result: `${result.isProfit ? 'Profit' : 'Loss'}: $${result.profitLossAmount.toLocaleString()} (${result.profitMarginPercentage}%)`,
+        summary: `CP: ${currency.symbol}${costPrice}, SP: ${currency.symbol}${sellingPrice}, Qty: ${quantity}`,
+        result: `${result.isProfit ? 'Profit' : 'Loss'}: ${currency.symbol}${result.profitLossAmount.toLocaleString()} (${result.profitMarginPercentage}%)`,
       });
     }
   };
@@ -68,7 +70,7 @@ export const ProfitLossCalculator: React.FC<ProfitLossCalculatorProps> = ({
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
         <div>
           <label className="block text-xs font-bold text-slate-600 dark:text-zinc-400 mb-2 uppercase tracking-wider">
-            Cost Price (per unit)
+            Cost Price ({currency.symbol}/unit)
           </label>
           <input
             type="number"
@@ -82,7 +84,7 @@ export const ProfitLossCalculator: React.FC<ProfitLossCalculatorProps> = ({
 
         <div>
           <label className="block text-xs font-bold text-slate-600 dark:text-zinc-400 mb-2 uppercase tracking-wider">
-            Selling Price (per unit)
+            Selling Price ({currency.symbol}/unit)
           </label>
           <input
             type="number"
@@ -142,21 +144,21 @@ export const ProfitLossCalculator: React.FC<ProfitLossCalculatorProps> = ({
               result.isProfit ? 'text-emerald-400' : 'text-rose-400'
             }`}
           >
-            {result.isProfit ? '+' : ''}${result.profitLossAmount.toLocaleString()}
+            {result.isProfit ? '+' : ''}{currency.symbol}{result.profitLossAmount.toLocaleString()}
           </div>
 
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5 sm:gap-3 mt-5">
             <div className="p-3 rounded-lg bg-white dark:bg-zinc-800/50 border border-slate-200 dark:border-zinc-800">
               <div className="text-[10px] text-zinc-400 uppercase font-medium">Total Revenue</div>
               <div className="text-xs sm:text-sm font-semibold font-display text-slate-900 dark:text-zinc-100 mt-0.5">
-                ${result.revenue.toLocaleString()}
+                {currency.symbol}{result.revenue.toLocaleString()}
               </div>
             </div>
 
             <div className="p-3 rounded-lg bg-white dark:bg-zinc-800/50 border border-slate-200 dark:border-zinc-800">
               <div className="text-[10px] text-zinc-400 uppercase font-medium">Total Cost (COGS)</div>
               <div className="text-xs sm:text-sm font-semibold font-display text-slate-900 dark:text-zinc-100 mt-0.5">
-                ${result.totalCost.toLocaleString()}
+                {currency.symbol}{result.totalCost.toLocaleString()}
               </div>
             </div>
 

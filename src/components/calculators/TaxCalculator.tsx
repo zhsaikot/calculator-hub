@@ -3,6 +3,7 @@ import { CalculatorWrapper } from '../common/CalculatorWrapper';
 import { CalculatorSEO } from '../common/CalculatorSEO';
 import { calculateIncomeTax, TaxResult } from '../../lib/calculators/tax';
 import { useHistory } from '../../context/HistoryContext';
+import { CurrencyCode, useCurrency } from '../../context/CurrencyContext';
 
 interface TaxCalculatorProps {
   onBack: () => void;
@@ -19,14 +20,23 @@ export const TaxCalculator: React.FC<TaxCalculatorProps> = ({
   initialIncome = 60000,
   initialRate = 20,
   initialDeductions = 5000,
-  initialCurrency = '$',
+  initialCurrency,
 }) => {
   const { addHistory } = useHistory();
+  const { currency: globalCurrency, currencies, setCurrencyCode, setCurrencyBySymbol } = useCurrency();
   const [income, setIncome] = useState<number | ''>(initialIncome);
   const [rate, setRate] = useState<number | ''>(initialRate);
   const [deductions, setDeductions] = useState<number | ''>(initialDeductions);
-  const [currency, setCurrency] = useState(initialCurrency);
   const [result, setResult] = useState<TaxResult | null>(null);
+
+  useEffect(() => {
+    if (initialCurrency) {
+      setCurrencyBySymbol(initialCurrency);
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [initialCurrency]);
+
+  const currency = globalCurrency.symbol;
 
   useEffect(() => {
     if (income !== '' && rate !== '') {
@@ -114,16 +124,15 @@ export const TaxCalculator: React.FC<TaxCalculatorProps> = ({
             Currency
           </label>
           <select
-            value={currency}
-            onChange={e => setCurrency(e.target.value)}
+            value={globalCurrency.code}
+            onChange={e => setCurrencyCode(e.target.value as CurrencyCode)}
             className="w-full px-4 py-2.5 rounded-xl bg-slate-100 dark:bg-zinc-850 border border-slate-300 dark:border-zinc-800 text-sm font-semibold outline-none focus:border-indigo-500"
           >
-            <option value="$">$ USD</option>
-            <option value="€">€ EUR</option>
-            <option value="£">£ GBP</option>
-            <option value="৳">৳ BDT</option>
-            <option value="₹">₹ INR</option>
-            <option value="¥">¥ JPY</option>
+            {currencies.map(c => (
+              <option key={c.code} value={c.code}>
+                {c.symbol} {c.code} — {c.name}
+              </option>
+            ))}
           </select>
         </div>
       </div>
