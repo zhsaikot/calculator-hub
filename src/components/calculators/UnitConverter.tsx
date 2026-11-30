@@ -21,44 +21,72 @@ export const UnitConverter: React.FC<UnitConverterProps> = ({
   const [fromIdx, setFromIdx] = useState(0);
   const [toIdx, setToIdx] = useState(1);
   const [fromVal, setFromVal] = useState<number | ''>(1);
+  const [fromInch, setFromInch] = useState<number | ''>('');
   const [result, setResult] = useState<number | null>(null);
 
   const catData = CONVERTER_DATA[category];
+  const isFromFoot = category === 'length' && catData.units[fromIdx] === 'Foot';
+  const isToFoot = category === 'length' && catData.units[toIdx] === 'Foot';
+  const hasInch = isFromFoot && fromInch !== '' && Number(fromInch) !== 0;
 
   useEffect(() => {
-    if (fromVal !== '') {
-      const res = convertUnits(category, fromIdx, toIdx, Number(fromVal));
+    const hasPrimary = fromVal !== '';
+    const hasSecondary = isFromFoot && fromInch !== '';
+    if (hasPrimary || hasSecondary) {
+      const baseVal = fromVal === '' ? 0 : Number(fromVal);
+      const effectiveVal = isFromFoot
+        ? baseVal + (fromInch === '' ? 0 : Number(fromInch)) / 12
+        : baseVal;
+      const res = convertUnits(category, fromIdx, toIdx, effectiveVal);
       setResult(isNaN(res) ? null : res);
     } else {
       setResult(null);
     }
-  }, [category, fromIdx, toIdx, fromVal]);
+  }, [category, fromIdx, toIdx, fromVal, fromInch, isFromFoot]);
 
   const handleCategorySwitch = (cat: UnitCategory) => {
     setCategory(cat);
     setFromIdx(0);
     setToIdx(1);
     setFromVal(1);
+    setFromInch('');
   };
 
   const handleSwap = () => {
     const temp = fromIdx;
     setFromIdx(toIdx);
     setToIdx(temp);
+    setFromInch('');
   };
 
   const handleSave = () => {
-    if (result !== null && fromVal !== '') {
+    if (result !== null && (fromVal !== '' || (isFromFoot && fromInch !== ''))) {
       const fromUnit = catData.units[fromIdx];
       const toUnit = catData.units[toIdx];
+      const summaryLeft = hasInch
+        ? `${fromVal === '' ? 0 : fromVal} ft ${fromInch} in`
+        : `${fromVal} ${fromUnit}`;
       addHistory({
         calculatorId: 'converter',
         calculatorTitle: 'Unit Converter',
-        summary: `${fromVal} ${fromUnit} → ${toUnit}`,
+        summary: `${summaryLeft} → ${toUnit}`,
         result: `${result} ${toUnit}`,
       });
     }
   };
+
+  const toFootBreakdown = (() => {
+    if (!isToFoot || result === null || isNaN(result)) return null;
+    const sign = result < 0 ? '-' : '';
+    const absFeet = Math.abs(result);
+    let wholeFeet = Math.floor(absFeet);
+    let remInches = Math.round((absFeet - wholeFeet) * 12 * 100) / 100;
+    if (remInches >= 12) {
+      wholeFeet += 1;
+      remInches = 0;
+    }
+    return `${sign}${wholeFeet} ft ${remInches} in`;
+  })();
 
   return (
     <CalculatorWrapper
@@ -92,7 +120,10 @@ export const UnitConverter: React.FC<UnitConverterProps> = ({
           </label>
           <select
             value={fromIdx}
-            onChange={e => setFromIdx(parseInt(e.target.value))}
+            onChange={e => {
+              setFromIdx(parseInt(e.target.value));
+              setFromInch('');
+            }}
             className="w-full px-3.5 py-2.5 rounded-xl bg-slate-100 dark:bg-zinc-850 border border-slate-300 dark:border-zinc-800 text-sm font-semibold outline-none focus:border-indigo-500 mb-2"
           >
             {catData.units.map((u, i) => (
@@ -101,13 +132,44 @@ export const UnitConverter: React.FC<UnitConverterProps> = ({
               </option>
             ))}
           </select>
-          <input
-            type="number"
-            placeholder="Enter value"
-            value={fromVal}
-            onChange={e => setFromVal(e.target.value === '' ? '' : parseFloat(e.target.value))}
-            className="w-full px-4 py-2.5 rounded-xl bg-slate-100 dark:bg-zinc-850 border border-slate-300 dark:border-zinc-800 text-sm font-semibold outline-none focus:border-indigo-500"
-          />
+          {isFromFoot ? (
+            <div className="grid grid-cols-2 gap-2">
+              <div className="relative">
+                <input
+                  type="number"
+                  placeholder="Foot"
+                  aria-label="Foot value"
+                  value={fromVal}
+                  onChange={e => setFromVal(e.target.value === '' ? '' : parseFloat(e.target.value))}
+                  className="w-full pl-3.5 pr-9 py-2.5 rounded-xl bg-slate-100 dark:bg-zinc-850 border border-slate-300 dark:border-zinc-800 text-sm font-semibold outline-none focus:border-indigo-500"
+                />
+                <span className="absolute right-3 top-1/2 -translate-y-1/2 text-xs font-bold text-slate-400 dark:text-zinc-500 pointer-events-none">
+                  ft
+                </span>
+              </div>
+              <div className="relative">
+                <input
+                  type="number"
+                  placeholder="Inch"
+                  aria-label="Inch value"
+                  value={fromInch}
+                  onChange={e => setFromInch(e.target.value === '' ? '' : parseFloat(e.target.value))}
+                  className="w-full pl-3.5 pr-9 py-2.5 rounded-xl bg-slate-100 dark:bg-zinc-850 border border-slate-300 dark:border-zinc-800 text-sm font-semibold outline-none focus:border-indigo-500"
+                />
+                <span className="absolute right-3 top-1/2 -translate-y-1/2 text-xs font-bold text-slate-400 dark:text-zinc-500 pointer-events-none">
+                  in
+                </span>
+              </div>
+            </div>
+          ) : (
+            <input
+              type="number"
+              placeholder="Enter value"
+              value={fromVal}
+              onChange={e => setFromVal(e.target.value === '' ? '' : parseFloat(e.target.value))}
+              className="w-full px-4 py-2.5 rounded-xl bg-slate-100 dark:bg-zinc-850 border border-slate-300 dark:border-zinc-800 text-sm font-semibold outline-none focus:border-indigo-500"
+            />
+          )}
         </div>
 
         <div className="sm:col-span-1 flex justify-center pt-6">
@@ -145,7 +207,7 @@ export const UnitConverter: React.FC<UnitConverterProps> = ({
         </div>
       </div>
 
-      {result !== null && fromVal !== '' && (
+      {result !== null && (fromVal !== '' || (isFromFoot && fromInch !== '')) && (
         <div className="p-6 rounded-2xl bg-blue-50 dark:bg-blue-950/30 border border-blue-200 dark:border-blue-900/40">
           <div className="flex items-center justify-between mb-2">
             <span className="text-xs font-bold uppercase tracking-wider text-indigo-400">Conversion Output</span>
@@ -158,8 +220,16 @@ export const UnitConverter: React.FC<UnitConverterProps> = ({
           </div>
 
           <div className="text-2xl md:text-3xl font-display font-extrabold text-slate-900 dark:text-zinc-100">
-            {fromVal} {catData.units[fromIdx]} = <span className="text-indigo-400">{result}</span> {catData.units[toIdx]}
+            {hasInch
+              ? `${fromVal === '' ? 0 : fromVal} ft ${fromInch} in`
+              : `${fromVal} ${catData.units[fromIdx]}`}{' '}
+            = <span className="text-indigo-400">{result}</span> {catData.units[toIdx]}
           </div>
+          {toFootBreakdown && (
+            <div className="mt-2 text-sm font-semibold text-blue-600 dark:text-blue-400">
+              ≈ {toFootBreakdown}
+            </div>
+          )}
         </div>
       )}
 
