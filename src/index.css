@@ -28,6 +28,10 @@ html.dark {
   --accent: #3b82f6;
 }
 
+html, body {
+  overflow-x: clip;
+}
+
 body {
   margin: 0;
   font-family: 'Inter', 'Hind Siliguri', 'Noto Sans Bengali', system-ui, -apple-system, sans-serif;

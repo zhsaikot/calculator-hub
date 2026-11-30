@@ -30,12 +30,12 @@ export const Header: React.FC<HeaderProps> = ({
         <div
           className={`flex items-center h-full ${
             isSidebarCollapsed ? 'lg:w-16' : 'lg:w-80'
-          } lg:border-r border-slate-200 dark:border-zinc-800/80 transition-[width] duration-200 px-3 sm:px-4 lg:px-4 flex-shrink-0`}
+          } lg:border-r border-slate-200 dark:border-zinc-800/80 transition-[width] duration-200 px-2 sm:px-4 lg:px-4 flex-shrink-0`}
         >
           {/* Mobile Menu Button */}
           <button
             onClick={onToggleMobileMenu}
-            className="lg:hidden p-2 -ml-1 mr-1 rounded-lg text-slate-600 dark:text-zinc-400 hover:text-slate-900 dark:hover:text-zinc-100 hover:bg-slate-100 dark:hover:bg-zinc-800 active:scale-95 transition-all"
+            className="lg:hidden p-1.5 sm:p-2 -ml-0.5 mr-0.5 sm:mr-1 rounded-lg text-slate-600 dark:text-zinc-400 hover:text-slate-900 dark:hover:text-zinc-100 hover:bg-slate-100 dark:hover:bg-zinc-800 active:scale-95 transition-all"
             aria-label="Open menu"
           >
             <Menu className="w-5 h-5" />
@@ -44,15 +44,15 @@ export const Header: React.FC<HeaderProps> = ({
           {/* Logo Button */}
           <button
             onClick={onNavigateHome}
-            className={`group flex items-center gap-2.5 font-display text-lg font-bold tracking-tight text-slate-900 dark:text-zinc-100 focus:outline-none transition-all active:scale-95 ${
+            className={`group flex items-center gap-2 sm:gap-2.5 font-display text-base sm:text-lg font-bold tracking-tight text-slate-900 dark:text-zinc-100 focus:outline-none transition-all active:scale-95 ${
               isSidebarCollapsed
                 ? 'lg:mx-auto'
-                : 'px-3 py-1.5 rounded-xl hover:bg-slate-100/70 dark:hover:bg-zinc-850/70'
+                : 'px-1.5 sm:px-3 py-1 sm:py-1.5 rounded-xl hover:bg-slate-100/70 dark:hover:bg-zinc-850/70'
             }`}
             title="CalcHub Home"
           >
-            <div className="w-8 h-8 rounded-lg bg-blue-600 flex items-center justify-center text-white shadow-sm shadow-blue-600/25 flex-shrink-0 group-hover:scale-105 group-hover:rotate-6 transition-transform duration-200">
-              <Calculator className="w-4 h-4" />
+            <div className="w-7 h-7 sm:w-8 sm:h-8 rounded-lg bg-blue-600 flex items-center justify-center text-white shadow-sm shadow-blue-600/25 flex-shrink-0 group-hover:scale-105 group-hover:rotate-6 transition-transform duration-200">
+              <Calculator className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
             </div>
             <span className={`${isSidebarCollapsed ? 'lg:hidden' : ''} truncate`}>
               CalcHub
@@ -61,7 +61,7 @@ export const Header: React.FC<HeaderProps> = ({
         </div>
 
         {/* Center & Right Navigation Container */}
-        <div className="flex-1 flex items-center justify-between gap-4 px-4 sm:px-6 lg:px-8 h-full">
+        <div className="min-w-0 flex-1 flex items-center justify-between gap-2 sm:gap-4 px-2 sm:px-6 lg:px-8 h-full">
           {/* Center: Search Bar (Desktop) */}
           <button
             onClick={onOpenSearch}
@@ -75,16 +75,16 @@ export const Header: React.FC<HeaderProps> = ({
           </button>
 
           {/* Right: Actions */}
-          <div className="flex items-center gap-1.5 sm:gap-2 ml-auto">
+          <div className="flex items-center gap-1 sm:gap-2 ml-auto min-w-0">
             {/* Global Currency Selector */}
-            <div className="relative flex items-center">
-              <Coins className="w-3.5 h-3.5 text-blue-600 dark:text-blue-400 absolute left-2.5 pointer-events-none" />
+            <div className="relative flex items-center flex-shrink-0">
+              <Coins className="w-3 h-3 sm:w-3.5 sm:h-3.5 text-blue-600 dark:text-blue-400 absolute left-2 sm:left-2.5 pointer-events-none" />
               <select
                 value={currency.code}
                 onChange={e => setCurrencyCode(e.target.value as CurrencyCode)}
                 aria-label="Global Currency"
                 title="Select global currency for all calculators"
-                className="pl-7 pr-2 py-1.5 rounded-xl bg-slate-100/90 dark:bg-zinc-900 border border-slate-200 dark:border-zinc-800 hover:border-blue-400/60 dark:hover:border-blue-600/50 text-xs font-semibold text-slate-700 dark:text-zinc-200 cursor-pointer outline-none transition-all"
+                className="pl-6 sm:pl-7 pr-1 sm:pr-2 py-1 sm:py-1.5 rounded-xl bg-slate-100/90 dark:bg-zinc-900 border border-slate-200 dark:border-zinc-800 hover:border-blue-400/60 dark:hover:border-blue-600/50 text-[11px] sm:text-xs font-semibold text-slate-700 dark:text-zinc-200 cursor-pointer outline-none transition-all max-w-[84px] sm:max-w-none"
               >
                 {currencies.map(c => (
                   <option key={c.code} value={c.code}>
@@ -96,7 +96,7 @@ export const Header: React.FC<HeaderProps> = ({
 
             <button
               onClick={onOpenSearch}
-              className="sm:hidden p-2 rounded-lg text-slate-600 dark:text-zinc-400 hover:text-slate-900 dark:hover:text-zinc-100 hover:bg-slate-100 dark:hover:bg-zinc-800 active:scale-95 transition-all"
+              className="sm:hidden p-1.5 rounded-lg text-slate-600 dark:text-zinc-400 hover:text-slate-900 dark:hover:text-zinc-100 hover:bg-slate-100 dark:hover:bg-zinc-800 active:scale-95 transition-all flex-shrink-0"
               title="Search"
             >
               <Search className="w-4 h-4" />
@@ -104,7 +104,7 @@ export const Header: React.FC<HeaderProps> = ({
 
             <button
               onClick={onOpenHistory}
-              className="group flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl text-xs font-medium text-slate-700 dark:text-zinc-300 hover:bg-slate-100 dark:hover:bg-zinc-800 active:scale-95 transition-all"
+              className="group flex items-center gap-1 sm:gap-1.5 px-1.5 sm:px-2.5 py-1.5 rounded-xl text-xs font-medium text-slate-700 dark:text-zinc-300 hover:bg-slate-100 dark:hover:bg-zinc-800 active:scale-95 transition-all flex-shrink-0"
               title="History"
             >
               <History className="w-4 h-4 text-slate-500 dark:text-zinc-400 group-hover:-rotate-12 group-hover:text-blue-600 dark:group-hover:text-blue-400 transition-transform" />
@@ -118,7 +118,7 @@ export const Header: React.FC<HeaderProps> = ({
 
             <button
               onClick={toggleTheme}
-              className="group p-2 rounded-xl text-slate-600 dark:text-zinc-400 hover:text-slate-900 dark:hover:text-zinc-100 hover:bg-slate-100 dark:hover:bg-zinc-800 active:scale-90 transition-all"
+              className="group p-1.5 sm:p-2 rounded-xl text-slate-600 dark:text-zinc-400 hover:text-slate-900 dark:hover:text-zinc-100 hover:bg-slate-100 dark:hover:bg-zinc-800 active:scale-90 transition-all flex-shrink-0"
               title={`Switch to ${theme === 'dark' ? 'Light' : 'Dark'} mode`}
               aria-label={`Switch to ${theme === 'dark' ? 'Light' : 'Dark'} mode`}
             >
